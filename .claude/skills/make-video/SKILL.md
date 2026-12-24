@@ -1,0 +1,73 @@
+---
+name: make-video
+description: Make a 3D cartoon video from an idea - script, scene, preview, render, and joining blocks into a long film. Use when the user wants a new video, a change to a video, or a long video.
+---
+
+# Make a video
+
+Read [rules/STYLE.md](../../../rules/STYLE.md) first. Learn from `videos/robot-coffee/`: it is short and uses almost everything.
+
+## Steps
+
+1. **Idea.** Settle the one question the video answers, the style and the length. Ask only if you cannot guess.
+2. **Folder.** `python3 kit/make.py new "Title"`. It copies the example; replace all of its lines and its scene.
+3. **Script.** Write the lines in `script.json`. One line is one thought. Ids are a1, a2, ...
+   - `length`: seconds. `at`: earliest start of a line. `gap`: pause after it.
+   - `size`: `[1920, 1080]`. `music`: `sneaky`, `warm`, `lofi`, a file in the video folder, or `""`.
+4. **Models.** Choose from `MODELS.md`. Build what is missing with the make-model skill.
+5. **Draft timing.** `python3 kit/make.py voice NAME --draft`. Silent and free.
+6. **Scene.** Write `scene.py` (Blender) or `scene.js` (browser). Only one of them is needed. Delete the other so nobody edits the wrong file.
+7. **Preview.** `python3 kit/make.py preview NAME` and look at `out/preview.jpg`. Give your own seconds to check a moment: `preview NAME 3.1,3.3,3.5`. Add `--web` for the browser way when Blender is installed too.
+8. **Voice.** Use the add-voice skill. The scene moves with the new timing. Preview again.
+9. **Render.** `python3 kit/make.py render NAME` (add `--web`, or `--fast` for a half-size test). Look at the finished film.
+
+## Scene in short
+
+Metres, Z is up, characters look towards -Y, so the camera usually stands at negative Y. Angles are degrees. Time is seconds.
+
+| What | Blender, `scene.py` | Browser, `scene.js` |
+|---|---|---|
+| Start | `begin('day')` | the same, inside `export default async function () { }` |
+| Bring a model | `use('cup', at=(0, 0, 0), turn=30, size=1)` | `await use('cup', {at: [0, 0, 0], turn: 30, size: 1})` |
+| A moving part | `part(cup, 'mug')` | the same |
+| Names with two words | `speed_lines`, `focus_ring`, `pop_in` | `speedLines`, `focusRing`, `popIn` |
+| Options | `whip=True`, `lens=40` | `{whip: true, lens: 40}` as the last argument |
+
+**When:** `T('a1', 'word')`, `T('a1')`, `end('a1')`, `words('a1')`
+**Move:** `move(o, t0, t1, to)`, `turn(o, t0, t1, degrees, axis)`, `hop`, `squash`, `pop_in`, `hide`, `show`, `idle`, `key` for anything else
+**Act (`hero`, `robot`):** `pose(o, t, 'think')`, `walk(o, t0, t1, to)`, `look(o, t, side, up)`, `face(o, t, 'happy')`, `blink`, `talk(o, words('a1'))`, `hold(prop, o, t0, t1)`
+**Camera:** `shot(t0, t1, eye, look, ...)`, `shake(t)`
+**Effects:** `dust`, `debris`, `shockwave`, `speed_lines`, `flash`, `focus_ring`, `arrow`, `counter`, `gauge`, `sfx(t, 'whoosh')`
+**Words:** `captions(words('a1'), hot='key word')`, `text`
+**Mood:** `sky(name, t)`, `tint(color, t)` with day, dusk, night, studio, deep, paper
+
+The functions in `kit/toon.py` and `kit/web/toon.js` have one-line explanations.
+
+Sounds: whoosh, swipe, pop, tick, ding, sparkle, boing, hit, thud, step, drop, riser, wahwah, gulp, crunch.
+
+## What usually goes wrong
+
+- A head is cut off: move the camera back or look higher. The hero is 1.7 m tall.
+- A prop sinks into the floor: look at its low value in `MODELS.md` and lift it by that much.
+- A prop is hidden behind a hand or a caption: change the camera side, not the prop.
+- A cup in the hands: use `hold_cup`, `grab` or `drink`, then `hold(...)`. Tilt it with `turn(mug, t0, t1, -45, axis 0)`.
+- A pose looks sudden: give it a longer `blend`.
+
+## A long video
+
+Twenty minutes in one scene is slow to draw and hard to fix. Build about ten blocks of two minutes.
+
+1. **Plan the questions.** Write the one big question of the film. Split it into about ten small questions, one per block. Each block answers its own question and its last line opens the next one.
+2. **Place the peak.** Put the biggest moment in the middle, not at the end. Then raise the stakes once more for the last third.
+3. **One folder per block:** `python3 kit/make.py new "My film 01"`, `"My film 02"` and so on. Same style, same size, same voice, same hero.
+4. **Keep it moving.** A new shot about every 2 seconds. That is about 60 shots per block, so plan them as a list first: line, what we see, camera.
+5. **Reuse the set.** One place gives you many shots: wide, over the shoulder, close on the face, close on the hands, from above. Change the camera before you build a new place.
+6. **Check cheap, fix small.** `render NAME --fast` for every block. Watch it, write down the wrong seconds, fix the scene, and render only that block again. The others stay as they are.
+7. **Join:**
+
+```bash
+python3 kit/make.py join my-film my-film-01 my-film-02 my-film-03
+```
+
+   The result is `films/my-film.mp4`. All blocks get the size and loudness of the first one. `--fade=0.4` makes soft joins; hard joins keep the pace higher.
+8. **Watch the whole film once.** Check the joins, repeated jokes and repeated shots.

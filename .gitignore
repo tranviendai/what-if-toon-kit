@@ -1,0 +1,10 @@
+.env
+.private_words
+.ready*
+__pycache__/
+.DS_Store
+videos/*/out/
+videos/*/voice/*
+films/
+models/sizes.json
+*.blend1

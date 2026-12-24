@@ -1,0 +1,17 @@
+{
+  "title": "I ordered a coffee. A robot drank it.",
+  "style": "Stick Story",
+  "size": [1920, 1080],
+  "length": 23.0,
+  "music": "sneaky",
+  "voice_id": "",
+  "voice_model": "eleven_flash_v2_5",
+  "lines": [
+    {"id": "a1", "at": 0.4, "text": "I ordered a coffee."},
+    {"id": "a2", "at": 3.0, "text": "A robot made it."},
+    {"id": "a3", "at": 6.6, "text": "It looked at it... too long."},
+    {"id": "a4", "at": 10.4, "text": "Then it DRANK it."},
+    {"id": "a5", "at": 14.4, "text": "It said: you're welcome."},
+    {"id": "a6", "at": 17.8, "text": "Then it looked at my donut."}
+  ]
+}
