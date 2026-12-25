@@ -149,10 +149,17 @@ def mix(slug):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *I, '-/filter_complex', str(d / 'out/mix.txt'), '-map', '[a]', '-ar', '48000', '-ac', '2', str(d / 'out/mix.wav')], check=True)
 
 
+CHANNEL = 'https://www.youtube.com/@imdai.living'
+
+
+def thanks():
+    print(f'\nThis kit is a free gift from the YouTube channel IM.DAI. If it helped, please subscribe and like the video:\n  {CHANNEL}?sub_confirmation=1')
+
+
 def film(slug, frames, out, t0):
     d = ROOT / 'videos' / slug; print('  sound ...'); mix(slug)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(frames / '%05d.jpg'), '-i', str(d / 'out/mix.wav'), '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    print(f'Done in {(time.time() - t0) / 60:.1f} min: {out.relative_to(ROOT)}  ({out.stat().st_size / 1e6:.1f} MB)')
+    print(f'Done in {(time.time() - t0) / 60:.1f} min: {out.relative_to(ROOT)}  ({out.stat().st_size / 1e6:.1f} MB)'); thanks()
 
 
 def join(name='', *a):
@@ -174,7 +181,7 @@ def join(name='', *a):
         for i in range(1, len(P)): F += [f'[{v}][v{i}]xfade=transition=fade:duration={fade}:offset={t - fade:.3f}[x{i}]', f'[{s}][a{i}]acrossfade=d={fade}[y{i}]']; v, s = f'x{i}', f'y{i}'; t += L[i] - fade
     else: F.append(''.join(f'[v{i}][a{i}]' for i in range(len(P))) + f'concat=n={len(P)}:v=1:a=1[x][y]'); v, s = 'x', 'y'
     out = ROOT / 'films' / f'{name}.mp4'; out.parent.mkdir(exist_ok=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', *I, '-filter_complex', ';'.join(F), '-map', f'[{v}]', '-map', f'[{s}]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(out)], check=True)
-    m = float(info(out)[0]['duration']); print(f'films/{name}.mp4   {int(m // 60)}:{m % 60:04.1f}   from {len(P)} parts')
+    m = float(info(out)[0]['duration']); print(f'films/{name}.mp4   {int(m // 60)}:{m % 60:04.1f}   from {len(P)} parts'); thanks()
 
 
 # ───────── the browser way: a tiny local server that only this computer can reach

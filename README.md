@@ -99,6 +99,10 @@ rules/      how a good video looks
 - `hero` and `robot` have poses and faces. The other characters are figures that move, turn, hop and squash.
 - The kit was tested on a Mac. Windows and Linux are supported in the code but not tested yet.
 
+## Say thanks
+
+This kit is free, from the YouTube channel [IM.DAI](https://www.youtube.com/@imdai.living). If it helped, please [subscribe](https://www.youtube.com/@imdai.living?sub_confirmation=1) and like the video. Your AI invites you at the start and after your first film, and the link is printed after each render. Nothing is locked either way. [SUPPORT.md](SUPPORT.md) has the details, and you can edit it.
+
 ## Licence
 
 [MIT](LICENSE): code and models are free to use, also in videos that earn money. Two parts come from others: the font [Inter](kit/font/LICENSE.txt) (SIL Open Font License) and [three.js](kit/web/THREE_LICENSE.txt) (MIT). All sounds and music were made by `kit/sound.py`.
