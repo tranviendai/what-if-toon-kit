@@ -2,7 +2,7 @@
 
 192 models, all built with code for this kit. Use one with `use('id')`. Size is width x depth x height in metres. Low is the lowest point: a model with low -0.3 has its centre above that, so lift it by 0.3 to stand on the floor.
 
-`hero` and `robot` have a skeleton. Poses: `idle`, `walk`, `wave`, `think`, `sit`, `hug`, `hold_cup`, `grab`, `drink`, `carry`, `cheer`, `sit_cheer`, `point`, `crouch`, `land`. Faces: `neutral`, `smirk`, `happy`, `surprised`, `sad`, `sleepy`, `blink`, and `talk()` moves the mouth. The other characters are figures: move, turn, hop and squash them.
+`hero` and `robot` have a skeleton. Poses: `idle`, `walk`, `wave`, `think`, `sit`, `hug`, `hold_cup`, `grab`, `drink`, `carry`, `cheer`, `sit_cheer`, `point`, `crouch`, `land`. Faces: `neutral`, `smirk`, `happy`, `surprised`, `sad`, `sleepy`, `blink`, and `talk()` moves the mouth. In the browser way the people (`boss`, `doug`, `friend_beanie`, `friend_red`, `girl`, `kofi`, `lin`, `maya`, `mom`, `omar`, `raj`, `rosa`, `tess`) can do all of this too. The other characters are figures: move, turn, hop and squash them.
 
 ## Characters (25)
 

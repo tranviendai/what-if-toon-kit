@@ -5,7 +5,7 @@ description: Make a 3D cartoon video from an idea - script, scene, preview, rend
 
 # Make a video
 
-Read [rules/STYLE.md](../../../rules/STYLE.md) first. Learn from `videos/robot-coffee/`: it is short and uses almost everything.
+Read [rules/STYLE.md](../../../rules/STYLE.md) first. Learn from `videos/robot-coffee/`: it is short and uses almost everything. `videos/campfire/` (browser way) shows light, shadows, people and hands.
 
 ## Steps
 
@@ -41,6 +41,13 @@ Metres, Z is up, characters look towards -Y, so the camera usually stands at neg
 **Words:** `captions(words('a1'), hot='key word')`, `text`
 **Mood:** `sky(name, t)`, `tint(color, t)` with day, dusk, night, studio, deep, paper
 
+**Only in the browser way** (example: `videos/campfire/scene.js`):
+
+- `light()` turns on real shadows, a soft glow around bright things and a light edge. Change it over time: `light({sun: [-1, -.3, .4], lit: '#FFD9A8', shade: [.4, .4, .6]}, t)`. Fog: `light({fog: '#F0A982', fogAt: [7, 17]})`. Shadows cover about 5 metres around the picture centre; more with `range`. Without `light()` a scene looks as it always did.
+- `lamp([x, y, z], '#FFB45A', 3, .8)` is a lamp with a reach of 3 metres, up to four. `glow(o)` lets a thing shine by itself.
+- The 13 people in `MODELS.md` act like the hero: `pose`, `walk`, `look`, `face`, `blink`, `talk`, `hold`.
+- `reach(o, 'hand.R', t0, t1, cup)` keeps a hand or foot on an object, a point or a moving place, whatever the pose does. Limbs: `hand.L`, `hand.R`, `foot.L`, `foot.R`. `{at: [.1, 0, 0]}` shifts the place, `{blend: .4}` makes it softer. For a foot the place is the ankle, about 0.1 m above the sole.
+
 The functions in `kit/toon.py` and `kit/web/toon.js` have one-line explanations.
 
 Sounds: whoosh, swipe, pop, tick, ding, sparkle, boing, hit, thud, step, drop, riser, wahwah, gulp, crunch.
@@ -51,6 +58,7 @@ Sounds: whoosh, swipe, pop, tick, ding, sparkle, boing, hit, thud, step, drop, r
 - A prop sinks into the floor: look at its low value in `MODELS.md` and lift it by that much.
 - A prop is hidden behind a hand or a caption: change the camera side, not the prop.
 - A cup in the hands: use `hold_cup`, `grab` or `drink`, then `hold(...)`. Tilt it with `turn(mug, t0, t1, -45, axis 0)`.
+- A hand does not get to the object in `reach`: the arm is too short. Bring the object or the character closer.
 - A pose looks sudden: give it a longer `blend`.
 
 ## A long video

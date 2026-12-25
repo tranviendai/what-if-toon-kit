@@ -1,13 +1,14 @@
 // The browser twin of kit/toon.py: same names (in camelCase), same numbers (metres, Z is up, degrees, seconds), no Blender.
 // Nothing here plays: render(t) draws the picture of second t, always the same one.
 import * as THREE from './three.js';
+import { PEOPLE, rigPerson, layerFace } from './people.js';
 export { THREE };
 const { Vector3: V3, Quaternion: Quat, Matrix4 } = THREE, rad = Math.PI / 180, TAU = Math.PI * 2;
 export const YELLOW = '#FFD23F', BLUE = '#4CC9FF', RED = '#FF5A4F', WHITE = '#FFFFFF', INK = '#15181F', EP = {}, SFX = [];
 export const FACES = 'neutral smirk happy surprised sad sleepy blink'.split(' ');
 const SKIES = { day: ['#4FA9EC', '#CDEBFB'], dusk: ['#5A4B9A', '#FFB27A'], night: ['#0B1330', '#2C3F78'], studio: ['#2A3350', '#46557F'], deep: ['#050A18', '#13294F'], paper: ['#E9DFC9', '#F6EFE0'] };
 export const TINTS = { day: [1, 1, 1], dusk: [1, .80, .68], night: [.36, .44, .74], studio: [1, 1, 1], deep: [.55, .7, 1], paper: [1, .97, .9] };
-const S = { tick: [], shots: [], shakes: [], hud: [], holds: [], sky: [], tint: [] };
+const S = { tick: [], shots: [], shakes: [], hud: [], holds: [], sky: [], tint: [], lamps: [], reach: [], light: null };
 const v3 = a => a.isVector3 ? a.clone() : new V3(...a), vec = a => a.isVector3 ? a.toArray() : typeof a === 'number' ? [a, a, a] : [...a], clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
 function dice(seed) { let s = Math.round(seed) >>> 0 || 1; const r = () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; return (a = 0, b = 1) => a + (b - a) * r(); }
 
@@ -24,11 +25,12 @@ export function now(o, path, t) { const k = o.userData.keys?.[path]; return k ? 
 function setKeys(o, t) { const k = o.userData.keys; if (!k) return; if (k.location) o.position.set(...at(k.location, t)); if (k.scale) o.scale.set(...at(k.scale, t)); if (k.rotation) o.rotation.set(...at(k.rotation, t).map(d => d * rad)); }
 
 // ───────── look: two tones by a fixed light, and an ink outline
-const shared = { uTint: { value: new THREE.Color(1, 1, 1) } }, VERT = `
+const LAMPS = 4, four = () => Array.from({ length: LAMPS }, () => new THREE.Vector4());
+const shared = Object.fromEntries(Object.entries({ uTint: new THREE.Color(1, 1, 1), uSun: new V3(-.45, -.62, .64), uLit: new V3(1, 1, 1), uShade: new V3(.60, .64, .76), uEye: new V3(), uFog: new V3(), uFogAt: new THREE.Vector2(1e6, 2e6), uRim: 0, uShadow: 0, uMap: null, uMapAt: new Matrix4(), uLamp: four(), uLampC: four() }).map(([k, value]) => [k, { value }])), VERT = `
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-attribute vec4 color; attribute vec3 _smooth; uniform float uInk; varying vec3 vN; varying vec3 vC;
+attribute vec4 color; attribute vec3 _smooth; uniform float uInk, uLift; uniform vec3 uEye; varying vec3 vN; varying vec3 vC; varying vec3 vP;
 void main() {
   vC = color.rgb; vec3 objectNormal = uInk > 0. ? _smooth : normal;
   #include <skinbase_vertex>
@@ -37,19 +39,27 @@ void main() {
   #include <morphtarget_vertex>
   if (uInk > 0. && dot(_smooth, _smooth) > 0.) transformed += normalize(_smooth) * uInk;
   #include <skinning_vertex>
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.);
+  vec4 p = modelMatrix * vec4(transformed, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p;
+  if (uLift > 0.) { vec4 q = projectionMatrix * viewMatrix * vec4(vP + normalize(uEye - vP) * uLift, 1.); gl_Position.z = q.z / q.w * gl_Position.w; }      // lies a little in front, but looks the same
 }`, FRAG = `
-uniform vec3 uTint, uColor; uniform float uInk, uUse, uFade; varying vec3 vN; varying vec3 vC;
+uniform vec3 uTint, uColor, uSun, uLit, uShade, uEye, uFog; uniform vec2 uFogAt; uniform float uInk, uUse, uFade, uGlow, uRim, uShadow; uniform sampler2D uMap; uniform mat4 uMapAt; uniform vec4 uLamp[4], uLampC[4]; varying vec3 vN; varying vec3 vC; varying vec3 vP;
 vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 out_(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+float sunlight(vec3 n) {                                       // 1 = the sun reaches this point, 0 = something stands in between
+  if (uShadow < .5) return 1.; vec3 q = (uMapAt * vec4(vP + n * .022, 1.)).xyz * .5 + .5; if (min(q.x, q.y) < .01 || max(q.x, q.y) > .99 || q.z > 1.) return 1.; float s = 0.;
+  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) s += step(q.z - .0012, texture2D(uMap, q.xy + vec2(float(i), float(j)) * .00036).r);
+  return smoothstep(.25, .75, s / 25.);
+}
 void main() {
-  if (uInk > 0.) { gl_FragColor = vec4(uColor, uFade); return; }
-  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); float d = dot(n, normalize(vec3(-.45, -.62, .64))); vec3 c = lin(uUse > .5 ? uColor : vC);
-  gl_FragColor = vec4(out_(mix(c * vec3(.60, .64, .76), c, smoothstep(.02, .045, d)) * uTint), uFade);
+  float fog = smoothstep(uFogAt.x, uFogAt.y, distance(vP, uEye)); if (uInk > 0.) { gl_FragColor = vec4(mix(uColor, uFog, fog), uFade); return; }
+  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), c = lin(uUse > .5 ? uColor : vC), light = mix(uShade, uLit, min(smoothstep(.02, .045, dot(n, normalize(uSun))), sunlight(n)));
+  for (int i = 0; i < 4; i++) { vec3 w = uLamp[i].xyz - vP; float k = length(w), f = clamp(1. - k / max(uLamp[i].w, .001), 0., 1.); light += uLampC[i].rgb * f * f * smoothstep(-.05, .12, dot(n, w / max(k, .001))); }
+  float rim = uRim * smoothstep(.62, .80, 1. - max(dot(n, normalize(uEye - vP)), 0.)) * smoothstep(-.25, .25, n.z);
+  gl_FragColor = vec4(mix(out_((uGlow > 0. ? c * uGlow : c * light + (c * .5 + .5) * rim) * uTint), uFog, fog), uFade);
 }`;
 const srgb = c => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace);        // the shader does the colour maths itself
-export function toon(color) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { ...shared, uInk: { value: 0 }, uFade: { value: 1 }, uUse: { value: color ? 1 : 0 }, uColor: { value: srgb(color || WHITE) } } }); }
-const inkMat = w => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, uniforms: { ...shared, uInk: { value: w }, uFade: { value: 1 }, uUse: { value: 1 }, uColor: { value: srgb(INK) } } });
+export function toon(color) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { ...shared, uInk: { value: 0 }, uLift: { value: 0 }, uGlow: { value: 0 }, uFade: { value: 1 }, uUse: { value: color ? 1 : 0 }, uColor: { value: srgb(color || WHITE) } } }); }
+const inkMat = w => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, uniforms: { ...shared, uInk: { value: w }, uGlow: { value: 0 }, uFade: { value: 1 }, uUse: { value: 1 }, uColor: { value: srgb(INK) } } });
 export const flat = (color, alpha = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: alpha, depthWrite: false, side: THREE.DoubleSide });
 /** Ink outline around a mesh, width in metres. Works on any three.js geometry. */
 export function outline(m, width = .008) {
@@ -70,7 +80,43 @@ export function colour(o, nameOrColor, next) { for (const x of flatten(o)) if (x
 export function sky(name = 'day', t) { put(S.sky, t ?? 0, SKIES[name].flatMap(c => new THREE.Color(c).toArray())); if (t === undefined) tint(TINTS[name], 0); }
 export function tint(color, t = 0) { put(S.tint, t, typeof color === 'string' ? new THREE.Color(color).toArray() : [...color]); }
 
+// ───────── light (browser way only)
+const rgb = c => typeof c === 'string' ? srgb(c).toArray() : [...c];
+/** Real shadows and light. light() alone looks good. With a second the colours and the sun move there: light({sun: [-1, -.3, .4], lit: '#FFD9A8'}, 5)
+ *  sun: where it stands, seen from the scene. lit, shade: colour of the two sides ('#...' or [r, g, b], 1 = unchanged). fog: colour, fogAt: [near, far] in metres.
+ *  bloom, rim, vignette (dark edges, off unless you ask): 0 to 1. range: metres around the picture centre that throw shadows; around: another centre, a point or an object. */
+export function light({ sun, lit, shade, fog, ...rest } = {}, t = 0) {
+  const L = S.light ??= { sun: [], lit: [], shade: [], fog: [], bloom: .2, vignette: 0, rim: .1, range: 5, fogAt: [12, 60] }; Object.assign(L, rest);
+  for (const [k, v, first] of [['sun', sun, [-.45, -.62, .64]], ['lit', lit && rgb(lit), [1, 1, 1]], ['shade', shade && rgb(shade), [.50, .54, .70]], ['fog', fog && rgb(fog)]]) if (v) put(L[k], t, v); else if (first && !L[k].length) put(L[k], 0, first);
+}
+/** A lamp, up to four: lamp([0, -1, 2], '#FFB45A', 3). Its scale is its power, so key(o, 'scale', t, 0.001) switches it off */
+export function lamp(at_, color = '#FFD9A0', radius = 3, power = .6) { if (S.lamps.length === LAMPS) throw Error('Four lamps are the most.'); const o = wrap('lamp', at_, 0, power); o.userData.lamp = { c: srgb(color), radius }; root3.add(o); S.lamps.push(o); return o; }
+/** Shines by itself, not touched by shadow: glow(ball(.2, {color: '#FFE38A'})) */
+export function glow(o, power = 1.2) { for (const x of flatten(o)) if (x.material?.uniforms && !x.userData.ink) x.material.uniforms.uGlow.value = power; return o; }
+const MAP = 3072; let map, depth, sunCam, small, soft;
+function setLight(t) {
+  const u = shared, L = S.light; u.uEye.value.copy(cam.position);
+  S.lamps.forEach((o, i) => { const { c, radius } = o.userData.lamp, k = o.visible ? o.scale.x : 0; u.uLamp.value[i].set(...o.getWorldPosition(new V3()), radius); u.uLampC.value[i].set(c.r * k, c.g * k, c.b * k, 1); });
+  if (!L) return; u.uSun.value.set(...at(L.sun, t)); u.uLit.value.set(...at(L.lit, t)); u.uShade.value.set(...at(L.shade, t)); u.uRim.value = L.rim; if (L.fog.length) { u.uFog.value.set(...at(L.fog, t)); u.uFogAt.value.set(...L.fogAt); }
+  map ??= new THREE.WebGLRenderTarget(MAP, MAP, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); depth ??= new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'void main() { gl_FragColor = vec4(gl_FragCoord.z, 0., 0., 1.); }', side: THREE.DoubleSide, uniforms: { uInk: { value: 0 } } });
+  const R = L.range, c = L.around?.isObject3D ? L.around.getWorldPosition(new V3()) : L.around ? v3(L.around) : cam.position.clone().add(cam.getWorldDirection(new V3()).multiplyScalar(R * .9)); sunCam ??= new THREE.OrthographicCamera(); Object.assign(sunCam, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 80 }); sunCam.up.set(0, 0, 1);
+  sunCam.position.copy(c).addScaledVector(u.uSun.value.clone().normalize(), 40); sunCam.lookAt(c); sunCam.updateProjectionMatrix(); sunCam.updateMatrixWorld(true);
+  const off = flatten(root3).filter(o => o.isMesh && o.visible && (o.userData.ink || o.material.transparent)); for (const o of off) o.visible = false;         // outlines, glass and flat effects throw no shadow
+  u.uShadow.value = 0; u.uMap.value = null; root3.overrideMaterial = depth; gl.setRenderTarget(map); gl.setClearColor(0xffffff, 1); gl.clear(); gl.render(root3, sunCam); gl.setRenderTarget(null); gl.setClearColor(0, 0); root3.overrideMaterial = null; for (const o of off) o.visible = true;
+  u.uMap.value = map.texture; u.uMapAt.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse); u.uShadow.value = 1;
+}
+function finishPicture(c, W, H) {
+  const { bloom, vignette } = S.light, w = Math.round(W / 4), h = Math.round(H / 4), m = 24;
+  if (bloom) {                                                                 // the picture, small and blurred, on top of itself. The margin m keeps the edges as bright as the middle
+    small ??= Object.assign(document.createElement('canvas'), { width: w + 2 * m, height: h + 2 * m }); const s = small.getContext('2d'); s.drawImage(view, 0, 0, small.width, small.height); s.drawImage(view, m, m, w, h);
+    soft ??= Object.assign(document.createElement('canvas'), { width: w, height: h }); const b = soft.getContext('2d'); b.globalCompositeOperation = 'copy'; b.filter = 'brightness(.92) contrast(1.9) blur(7px)'; b.drawImage(small, -m, -m);
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = bloom; c.drawImage(soft, 0, 0, W, H); c.restore();
+  }
+  if (vignette) { const d = Math.max(W, H) / 1.78, g = c.createRadialGradient(W / 2, H / 2, d * .45, W / 2, H / 2, d * 1.08); g.addColorStop(0, 'rgba(8,10,30,0)'); g.addColorStop(1, `rgba(8,10,30,${vignette})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+}
+
 // ───────── models
+const read = (id, kind) => files[id] ??= fetch(`/models/${kind}/${id}.glb.gz`).then(x => { if (!x.ok) throw Error(`models/${kind}/${id}.glb.gz is missing`); return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), open = async (id, kind) => (await loader.parseAsync((await read(id, kind)).slice(0), '')).scene.children[0];
 const root3 = new THREE.Scene(), loader = new THREE.GLTFLoader(), files = {}; root3.rotation.set(0, 0, 0);
 const wrap = (name, at_ = [0, 0, 0], turn_ = 0, size = 1) => { const r = new THREE.Group(); r.name = name; r.rotation.order = 'ZYX'; r.position.set(...vec(at_)); r.rotation.z = turn_ * rad; r.scale.setScalar(size); return r; };
 /** Bring a model: const hero = await use('hero', {at: [0, 0, 0], turn: 30, size: 1}). Parts that move: part(cup, 'mug') */
@@ -78,10 +124,10 @@ export async function use(id, { at: at_ = [0, 0, 0], turn: turn_ = 0, size = 1, 
   const m = EP.models.find(x => x.id === id), r = wrap(id, at_, turn_, size); let box = .3;
   if (m?.js) { const made = await (await import(`/models/${m.kind}/${id}.js`)).default(); r.add(made); }                 // a model made only with code
   else if (m) {
-    const g = await (files[id] ??= fetch(`/models/${m.kind}/${id}.glb.gz`).then(x => { if (!x.ok) throw Error(`models/${m.kind}/${id}.glb.gz is missing`); return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })), top = (await loader.parseAsync(g.slice(0), '')).scene.children[0], rig = top.userData.joints ? top.userData : null; top.rotation.set(0, 0, 0); r.add(top);
-    for (const x of flatten(top)) { if (x.isMesh) { x.material = toon(); x.frustumCulled = false; } }
+    const person = PEOPLE.includes(id), figure = await open(id, m.kind), top = person ? rigPerson(figure, await open('hero', 'characters'), id, toon) : figure, rig = top.userData.joints ? top.userData : null; top.rotation.set(0, 0, 0); r.add(top);
+    for (const x of flatten(top)) { if (x.isMesh) { x.material = x.userData.material || toon(); delete x.userData.material; x.frustumCulled = false; } } if (person) layerFace(top);
     top.updateMatrixWorld(true); for (const x of flatten(top)) if (x.isMesh) { const w = (x.userData.ink || 0) * .85; x.userData.ink = false; outline(x, w); }
-    if (rig) { const bones = rig.joints.map(n => flatten(top).find(o => o.isBone && o.name === THREE.PropertyBinding.sanitizeNodeName(n))); r.userData.rig = { joints: rig.joints, bones, rest: bones.map(b => b.quaternion.clone()), poses: rig.poses, moves: [], face: [], extra: [], mesh: flatten(top).filter(o => o.morphTargetDictionary) }; pose(r, 0, 'idle', 0); face(r, 0, 'neutral'); }
+    if (rig) { const bones = rig.joints.map(n => flatten(top).find(o => o.isBone && o.name === THREE.PropertyBinding.sanitizeNodeName(n))); r.userData.rig = { joints: rig.joints, bones, rest: bones.map(b => b.quaternion.clone()), poses: rig.poses, moves: [], face: [], extra: [], mesh: flatten(top).filter(o => o.morphTargetDictionary), eyes: flatten(top).filter(o => /^(White|Rim)$/.test(o.name)) }; pose(r, 0, 'idle', 0); face(r, 0, 'neutral'); }
     for (const x of flatten(top)) { x.rotation.order = 'ZYX'; } const b = new THREE.Box3().setFromObject(top); box = Math.max(Math.abs(b.min.x), Math.abs(b.max.x));
   } else throw Error(`No model "${id}". See MODELS.md or make it with the make-model skill.`);
   root3.add(r); if (shadow ?? m.kind === 'characters') { const o = new THREE.Mesh(new THREE.CircleGeometry(r.userData.rig ? .34 : clamp(box * .62, .12, .42), 48), flat('#1A2238', .28)); o.scale.y = .6; o.position.z = r.position.z + .012; root3.add(o); r.userData.blob = o; S.tick.push(() => { o.position.x = r.position.x; o.position.y = r.position.y; }); }
@@ -101,8 +147,8 @@ export const show = (o, t) => hide(o, t, false);
 export function idle(o, t0, t1, amount = .012) { const s = o.userData.size0 ??= o.scale.toArray(); let k = 0; for (let t = t0; t < t1; t += .9) key(o, 'scale', t, [s[0], s[1], s[2] * (1 + amount * (k++ % 2))]); key(o, 'scale', t1, s); }
 const span = (o, t0, t1) => S.tick.push(t => { o.visible = t >= t0 - 1e-4 && t < t1; });
 
-// ───────── hero and robot
-const rigOf = o => { if (!o.userData.rig) throw Error(`${o.name} has no poses. hero and robot do.`); return o.userData.rig; };
+// ───────── hero, robot and the people
+const rigOf = o => { if (!o.userData.rig) throw Error(`${o.name} has no poses. hero, robot and the people in MODELS.md do.`); return o.userData.rig; };
 /** Take a pose at second t, moving from the last one during `blend` seconds. Poses are listed in MODELS.md */
 export function pose(o, t, name, blend = .22, mirror = false) { const r = rigOf(o), k = name + (mirror ? '~' : ''); if (!r.poses[k]) throw Error(`No pose "${name}". Poses: ` + Object.keys(r.poses).filter(x => !x.endsWith('~')).join(', ')); r.moves.push({ t, blend, pose: r.poses[k] }); r.moves.sort((a, b) => a.t - b.t); }
 /** Turn only the head, in degrees: side > 0 is its own left, up > 0 looks up. A later pose() resets it */
@@ -128,9 +174,23 @@ function setRig(o, t) {
   r.bones.forEach((b, i) => { b.quaternion.copy(q[i]); b.position.copy(p[i]); });
   const W = {}; for (const e of r.face) { const u = e.blend && e.t > 0 ? clamp((t - e.t + e.blend) / e.blend) : +(t >= e.t); if (u <= 0) continue; for (const k in W) W[k] *= 1 - u; W[e.name] = (W[e.name] || 0) + u; }
   for (const e of r.extra) { const k = e.keys; if (t < k[0][0] || t > k.at(-1)[0]) continue; let i = 0; while (i < k.length - 2 && k[i + 1][0] < t) i++; W[e.name] = Math.max(W[e.name] || 0, lerp(k[i][1], k[i + 1][1], smooth(clamp((t - k[i][0]) / (k[i + 1][0] - k[i][0]))))); }
+  for (const m of r.eyes) m.visible = (W.happy || 0) + (W.blink || 0) < .45;           // closed eyes show no white
   for (const m of r.mesh) for (const k in m.morphTargetDictionary) { m.morphTargetInfluences[m.morphTargetDictionary[k]] = W[k] || 0; for (const c of m.children) if (c.morphTargetInfluences) c.morphTargetInfluences[m.morphTargetDictionary[k]] = W[k] || 0; }
 }
 function restWorld(r, h) { const up = new Quat(); for (let b = r.bones[h].parent; b?.isBone; b = b.parent) up.premultiply(r.rest[r.bones.indexOf(b)]); return { up }; }
+/** From t0 to t1 a hand or foot stays at a place, whatever the pose does: reach(kofi, 'hand.R', 1, 3, cup). Limbs: hand.L, hand.R, foot.L, foot.R (its own left and right).
+ *  to: a point, an object (moves with it, `at` metres beside its centre), or a function of time. It gets there at t0, `blend` seconds after it leaves the pose. */
+export function reach(o, limb, t0, t1, to, { at: at_ = [0, 0, 0], blend = .25 } = {}) { rigOf(o); if (!/^(hand|foot)\.[LR]$/.test(limb)) throw Error(`No limb "${limb}". Use hand.L, hand.R, foot.L or foot.R`); S.reach.push({ o, limb, t0, t1, to, at: v3(at_), blend }); }
+const place = o => o.getWorldPosition(new V3());
+function spin(bone, q) { const up = bone.parent.getWorldQuaternion(new Quat()), own = bone.getWorldQuaternion(new Quat()); bone.quaternion.copy(up.invert().multiply(q).multiply(own)); bone.updateMatrixWorld(true); }
+function setReach({ o, limb, t0, t1, to, at: beside, blend }, t) {
+  const w = smooth(clamp((t - t0 + blend) / blend)) * (1 - smooth(clamp((t - t1) / blend))); if (!(w > 0) || !o.visible) return; const r = rigOf(o), [kind, side] = limb.split('.'), hand = kind === 'hand', [A, B, C] = (hand ? ['upper_arm', 'forearm', 'middle1'] : ['thigh', 'shin', 'foot']).map(n => r.bones[r.joints.indexOf(`${n}.${side}`)]);
+  const foot = C.getWorldQuaternion(new Quat()), a = place(A), b = place(B), c = place(C), goal = c.clone().lerp((to.isObject3D ? place(to) : v3(typeof to === 'function' ? to(t) : to)).add(beside), w), l1 = a.distanceTo(b), l2 = b.distanceTo(c), d = clamp(a.distanceTo(goal), Math.abs(l1 - l2) + .02, l1 + l2 - .004);
+  const axis = b.clone().sub(a).cross(c.clone().sub(a)); if (axis.length() < 1e-4) axis.set(1, 0, 0).applyQuaternion(o.quaternion); axis.normalize();
+  spin(B, new Quat().setFromAxisAngle(axis, a.clone().sub(b).angleTo(c.clone().sub(b)) - Math.acos(clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1))));          // bend the elbow or knee until the length fits
+  spin(A, new Quat().setFromUnitVectors(place(C).sub(a).normalize(), goal.clone().sub(a).normalize()));                                                                  // then turn the whole limb to the place
+  if (!hand) { C.quaternion.copy(C.parent.getWorldQuaternion(new Quat()).invert().multiply(foot)); C.updateMatrixWorld(true); }                                                  // the sole stays flat
+}
 /** From t0 to t1 the prop stays in the hands ('both', 'L' or 'R'). Tilt it with turn(prop, t0, t1, degrees, 0) */
 export function hold(prop, o, t0, t1, { hand = 'both', at: at_ = [0, 0, 0] } = {}) { S.holds.push({ prop, o, t0, t1, hand, at: v3(at_) }); }
 function handPoint(h) { const r = rigOf(h.o), s = h.hand === 'both' ? ['L', 'R'] : [h.hand], w = new V3(); for (const x of s) w.add(r.bones[r.joints.indexOf('middle1.' + x)].getWorldPosition(new V3())); w.divideScalar(s.length); return w.add(h.at.clone().transformDirection(h.o.matrixWorld).multiplyScalar(h.at.length() * h.o.scale.x)); }
@@ -198,15 +258,15 @@ export const words = line => EP.timing[line].words;
 export function T(line, word) { const l = EP.timing[line]; if (!l) throw Error(`No line "${line}" in script.json`); if (!word) return l.start; const w = l.words.find(w => w[0].toLowerCase().replace(/^[.,!?:;"]+|[.,!?:;"]+$/g, '') === word.toLowerCase()); if (!w) throw Error(`Line ${line} has no word "${word}"`); return w[1]; }
 export const end = line => EP.timing[line].end;
 export async function finish(quality = 1) {
-  if (!S.shots.length) throw Error('The scene has no shot(...).'); S.shots.sort((a, b) => a.t0 - b.t0); if (!S.sky.length) sky('day'); gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setClearColor(0, 0); gl.outputColorSpace = THREE.SRGBColorSpace; gl.setSize(EP.size[0] * quality, EP.size[1] * quality, false); S.all = flatten(root3); }
+  if (!S.shots.length) throw Error('The scene has no shot(...).'); if (S.light) flatten(root3).forEach(o => { if (o.userData.blob) { o.userData.blob.removeFromParent(); delete o.userData.blob; } }); S.shots.sort((a, b) => a.t0 - b.t0); if (!S.sky.length) sky('day'); gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setClearColor(0, 0); gl.outputColorSpace = THREE.SRGBColorSpace; gl.setSize(EP.size[0] * quality, EP.size[1] * quality, false); S.all = flatten(root3); }
 export function render(t) {
   t += 1e-5; for (const f of S.tick) f(t); for (const o of S.all) { setKeys(o, t); if (o.userData.rig) setRig(o, t); }
   for (const o of S.hidden || []) { let v = false; for (const [a, x] of o.userData.hide) if (a <= t + 1e-3) v = x; o.visible = !v; if (o.userData.blob) o.userData.blob.visible = !v; }
-  root3.updateMatrixWorld(true); let last = new Map(); for (const h of S.holds) { if (t < h.t0 - 1e-3) continue; const b = last.get(h.prop); if (!b || h.t0 > b.t0) last.set(h.prop, h); }
+  root3.updateMatrixWorld(true); for (const x of S.reach) setReach(x, t); let last = new Map(); for (const h of S.holds) { if (t < h.t0 - 1e-3) continue; const b = last.get(h.prop); if (!b || h.t0 > b.t0) last.set(h.prop, h); }
   for (const [prop, h] of last) { let w; if (t <= h.t1) w = handPoint(h); else { const k = prop.userData.keys?.location?.some(x => x.t > h.t1 && x.t <= t); if (k) continue; w = h.rest ??= restPoint(h, t); } prop.position.copy(prop.parent.worldToLocal(w.clone())); }
-  root3.updateMatrixWorld(true); setCamera(t); shared.uTint.value.setRGB(...at(S.tint, t));
+  root3.updateMatrixWorld(true); setCamera(t); shared.uTint.value.setRGB(...at(S.tint, t)); setLight(t);
   const [W, H] = EP.size, c = ctx, s = at(S.sky, t), css = a => '#' + new THREE.Color(...a).getHexString(), g = c.createLinearGradient(0, 0, 0, H); const el = y => new V3(0, y, .5).unproject(cam).sub(cam.position).normalize().z; for (let i = 0; i <= 6; i++) { const u = clamp((el(1 - i / 3) + .05) / .6); g.addColorStop(i / 6, css([0, 1, 2].map(j => lerp(s[3 + j], s[j], u)))); }
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H); gl.render(root3, cam); c.imageSmoothingQuality = 'high'; c.drawImage(gl.domElement, 0, 0, W, H);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H); gl.render(root3, cam); c.imageSmoothingQuality = 'high'; c.drawImage(gl.domElement, 0, 0, W, H); if (S.light) finishPicture(c, W, H);
   for (const h of S.hud) { if (t < h.t0 || t >= h.t1) continue; let { x, y } = h; if (h.target) { const p = h.target.getWorldPosition(new V3()).project(cam); x = p.x; y = p.y; } c.save(); c.translate((x + 1) / 2 * W, (1 - y) / 2 * H); h.draw(c, t, H, W); c.restore(); }
 }
-function restPoint(h, now_) { const at_ = t => { for (const o of S.all) if (o === h.o || h.o.parent === o) setKeys(o, t); setKeys(h.o, t); setRig(h.o, t); h.o.updateMatrixWorld(true); }; at_(h.t1); const p = handPoint(h); at_(now_); return p; }
+function restPoint(h, now_) { const at_ = t => { for (const o of S.all) if (o === h.o || h.o.parent === o) setKeys(o, t); setKeys(h.o, t); setRig(h.o, t); root3.updateMatrixWorld(true); for (const x of S.reach) if (x.o === h.o) setReach(x, t); }; at_(h.t1); const p = handPoint(h); at_(now_); return p; }

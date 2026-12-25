@@ -8,6 +8,7 @@ You get:
 
 - **More than 190 models**: characters, places and props. See [MODELS.md](MODELS.md).
 - **Two ways to draw the same film**: Blender, or just your browser.
+- **Real shadows, lamps, fog, and 13 people who can act** in the browser way: see `videos/campfire`.
 - **Captions, camera moves, effects, sounds and music**, all timed to the spoken words.
 - **Skills and rules** for Claude Code. Other AI coding tools can read the same files.
 

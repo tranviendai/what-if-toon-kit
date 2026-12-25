@@ -1,0 +1,14 @@
+{
+  "title": "The forest looked back.",
+  "style": "Stick Story",
+  "size": [1920, 1080],
+  "length": 11.0,
+  "music": "sneaky",
+  "voice_id": "",
+  "voice_model": "eleven_flash_v2_5",
+  "lines": [
+    {"id": "a1", "at": 0.4, "text": "Kofi made hot chocolate."},
+    {"id": "a2", "at": 3.4, "text": "Then it got dark."},
+    {"id": "a3", "at": 6.4, "text": "And the forest looked back."}
+  ]
+}
