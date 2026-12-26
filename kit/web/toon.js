@@ -77,6 +77,14 @@ const flatten = (o, a = []) => { o.traverse(x => a.push(x)); return a; };
 export function colour(o, nameOrColor, next) { for (const x of flatten(o)) if (x.material?.uniforms && !x.userData.ink && (!next || x.name.split('.')[0] === nameOrColor || x.userData.part === nameOrColor)) { x.material.uniforms.uUse.value = 1; x.material.uniforms.uColor.value = srgb(next || nameOrColor); } }
 
 /** sky('day' | 'dusk' | 'night' | 'studio' | 'deep' | 'paper'), with a second: the sky changes then */
+/** repaint(robot, '#FFC93A') gives a model a new color but keeps its light and dark parts, its eyes and its screen */
+export function repaint(o, color) {
+  const [r, g, b] = srgb(color).toArray();
+  for (const x of flatten(o)) {
+    const old = x.geometry?.attributes.color; if (!old || !x.material?.uniforms || x.userData.ink) continue; const c = old.clone(); x.geometry = x.geometry.clone(); x.geometry.setAttribute('color', c);
+    for (let i = 0; i < c.count; i++) { const R = c.getX(i), G = c.getY(i), B = c.getZ(i), m = (R + G + B) / 3, k = Math.min(1, m * 1.25); if (m > .3 && B - R < .3) c.setXYZ(i, k * r, k * g, k * b); }
+  }
+}
 export function sky(name = 'day', t) { put(S.sky, t ?? 0, SKIES[name].flatMap(c => new THREE.Color(c).toArray())); if (t === undefined) tint(TINTS[name], 0); }
 export function tint(color, t = 0) { put(S.tint, t, typeof color === 'string' ? new THREE.Color(color).toArray() : [...color]); }
 
@@ -276,7 +284,7 @@ function restPoint(h, now_) { const at_ = t => { for (const o of S.all) if (o ==
 /** const v = viewer(canvas, models); await v.show('hero'); v.pose('wave'); v.face('happy'). Drag turns, wheel or pinch zooms */
 export function viewer(canvas, models, views = {}) {
   EP.models = models; gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); gl.setClearColor(0, 0); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72), flat('#7A3A00', .22)), mid = new V3(), hands = new Map(); root3.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72), flat('#000000', .09)), mid = new V3(), hands = new Map(); root3.add(floor);
   let o, m, call = 0, az = 25, el = 14, zoom = 1, far = 5, last = 0, spin = true, act = 'idle', stepAt = 0, seen = true, ready = false, t = 1, grow = 1, big = 1, low = 0;
   const r0 = () => o.userData.rig, drop = x => { x.removeFromParent(); for (const y of flatten(x)) if (y.isMesh) { y.geometry.dispose(); y.material.dispose(); } };
   function frame(ms) {

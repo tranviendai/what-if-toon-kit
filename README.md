@@ -52,7 +52,14 @@ The film is `videos/robot-coffee/out/final.mp4`. It has no voice yet, on purpose
 
 ## Your first video
 
-Open this folder in [Claude Code](https://claude.com/claude-code) and type something like:
+The kit works through an AI: give it to Claude first, then type.
+
+| | Claude Code (paid plan, best way) | Free Claude chat ($0, slower) |
+|---|---|---|
+| Give it the kit | Claude app, **Code** tab, **Local**, **Open folder…**, pick this folder. Or run `claude` in a terminal inside it. | Drop [drop-into-claude.txt](drop-into-claude.txt) into a new chat on [claude.ai](https://claude.ai/new) |
+| Who saves and renders | Claude | You: save its two files into `videos/my-video`, run `preview`, show it the picture |
+
+Then type something like:
 
 > Make a 40 second video: What if you never slept again? Use the hero, the bedroom and the ghost. Browser way.
 
@@ -114,3 +121,5 @@ This kit is free, from the YouTube channel [IM.DAI](https://www.youtube.com/@imd
 ## License
 
 [MIT](LICENSE): code and models are free to use, also in videos that earn money. Two parts come from others: the font [Inter](kit/font/LICENSE.txt) (SIL Open Font License) and [three.js](kit/web/THREE_LICENSE.txt) (MIT). All sounds and music were made by `kit/sound.py`.
+
+The web pages speak 91 languages: the words are in `kit/web/words/CODE.json`. The flags are from [flag-icons](https://github.com/lipis/flag-icons) (MIT). A better translation is welcome.

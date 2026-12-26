@@ -7,6 +7,7 @@
     python3 kit/make.py render SLUG [--fast]      videos/SLUG/out/final.mp4 (stop and start again whenever you like)
     python3 kit/make.py join NAME PART PART ...   finished videos -> one long film in films/ (--fade=0.4 for soft joins)
     python3 kit/make.py models                    every model in 3D, and the step-by-step guide, in your browser
+    python3 kit/make.py pack                      drop-into-claude.txt: the whole kit in one file, for the free Claude chat
     python3 kit/make.py model FILE.py             run a model script in Blender, save the model, make its picture
     python3 kit/make.py index                     rewrite MODELS.md and models/index.json
     python3 kit/make.py scan                      look for keys and private data before you share the folder
@@ -264,7 +265,47 @@ def index(*_):
     for k in ('characters', 'environments', 'props'):
         q = [m for m in L if m['kind'] == k]; s += [f'## {k.capitalize()} ({len(q)})', '', '| | id | size | low | moving parts |', '|---|---|---|---|---|']
         s += [f"| <img src=\"models/previews/{m['id']}.jpg\" width=\"96\"> | `{m['id']}` | {' x '.join(f'{v:g}' for v in m.get('size', []))} | {m.get('low', 0) if abs(m.get('low', 0)) > .02 else ''} | {', '.join(m.get('parts', []))} |" for m in q] + ['']
-    (ROOT / 'MODELS.md').write_text('\n'.join(s))
+    (ROOT / 'MODELS.md').write_text('\n'.join(s)); pack()
+
+
+def pack(*_):
+    """One text file with everything a chat needs to write a film for this kit. For people who use the free Claude chat: it cannot open a folder."""
+    rd = lambda f: (ROOT / f).read_text().strip(); L = json.loads((ROOT / 'models/index.json').read_text())
+    size = lambda m: ' x '.join(f'{v:g}' for v in m.get('size', [])); low = lambda m: f", low {m['low']:g}" if abs(m.get('low', 0)) > .02 else ''
+    row = lambda m: f"{m['id']}: {size(m)}{low(m)}" + (f". Parts: {', '.join(m['parts'][:12])}" if m.get('parts') else '')
+    body = lambda f: re.sub(r'\A---.*?---\s*', '', rd(f), flags=re.S)
+    out = [f"""WHAT IF TOON KIT, everything a chat needs, in one file.
+Made by: python3 kit/make.py pack. Do not edit it by hand.
+
+HOW TO WORK WITH THIS FILE (for the AI)
+
+You are in a chat. You cannot open the kit's folder or run its commands. The user has the folder on their computer and saves what you write.
+
+1. The user describes an idea or a change in plain words. If they only send this file, ask for their idea in one short question.
+2. Always use the browser way: scene.js. Never scene.py.
+3. Answer with two complete files, each in its own block or as a file to download: script.json and scene.js. Never send only the changed lines.
+4. Use only models from the list below, or build simple shapes the way the example does. Never invent a model id, a pose, a face or a sound.
+5. Then tell the user these three steps, with the real title and folder name filled in (on Windows the command starts with python):
+   python3 kit/make.py new "TITLE"        makes the folder videos/NAME
+   save the two files into videos/NAME, over the ones that are there
+   python3 kit/make.py preview NAME --web    makes videos/NAME/out/preview.jpg
+   If you changed the lines of an older film: python3 kit/make.py voice NAME --draft first, for new timing.
+6. Ask the user to drop preview.jpg or the error text into the chat. Look, fix, and send the complete files again. When it looks right:
+   python3 kit/make.py render NAME --web    makes videos/NAME/out/final.mp4
+7. A wish such as "make the hoodie red" or "make the donut giant" is a change in scene.js: color, size, pose, face, camera or light.
+8. Where a text below tells you to run a command or look at a picture, ask the user to do it. Never ask for an API key.""",
+           '=' * 20 + ' THE RULES\n\n' + rd('AGENTS.md'), '=' * 20 + ' SUPPORT\n\n' + rd('SUPPORT.md'), '=' * 20 + ' STYLE\n\n' + rd('rules/STYLE.md'), '=' * 20 + ' HOW TO MAKE A VIDEO\n\n' + body('.claude/skills/make-video/SKILL.md'),
+           '=' * 20 + f' THE {len(L)} MODELS\n\nid: width x depth x height in metres. Low is the lowest point: lift the model by that much to stand it on the floor.\n\n' + rd('MODELS.md').split('\n\n')[2]]
+    out += [k.upper() + '\n' + '\n'.join(row(m) for m in L if m['kind'] == k) for k in ('characters', 'environments', 'props')]
+    out += ['=' * 20 + f' EXAMPLE: videos/{f}\n\n' + rd(f'videos/{f}') for f in ('robot-coffee/script.json', 'robot-coffee/scene.js', 'campfire/script.json', 'campfire/scene.js')]
+    js, note = [], ''
+    for x in rd('kit/web/toon.js').splitlines():
+        if x.startswith(('//', '/**')): note = x if 'export' not in x else ''; continue
+        q = re.match(r'export (?:async )?(?:function|const) (\w+)(?: = )?(\(.*?\))(?= (?:\{|=>))', x)
+        if q and q[1] not in ('load', 'finish', 'render', 'viewer', 'toon', 'flat', 'now'): js.append((note + '\n' if note else '') + q[1] + q[2])
+        note = ''
+    out.insert(-4, '=' * 20 + ' FUNCTIONS FOR scene.js, with their options\n\n' + '\n'.join(js))
+    p = ROOT / 'drop-into-claude.txt'; p.write_text('\n\n'.join(out) + '\n'); print(f'{p.name}: {len(L)} models, {p.stat().st_size // 1024} KB. Drop it into a new chat and type your idea.')
 
 
 def old_names():
@@ -296,7 +337,7 @@ def scan(*_):
 
 
 if __name__ == '__main__':
-    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join, models=models)
+    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join, models=models, pack=pack)
     if len(sys.argv) < 2 or sys.argv[1] not in C: print(__doc__); sys.exit(1)
     if len(sys.argv) < 3 and sys.argv[1] in ('voice', 'preview', 'open', 'render', 'model', 'web'): raise SystemExit(f'Which one? python3 kit/make.py {sys.argv[1]} NAME')
     try: C[sys.argv[1]](*sys.argv[2:])

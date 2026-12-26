@@ -41,6 +41,9 @@ Metres, Z is up, characters look towards -Y, so the camera usually stands at neg
 **Words:** `captions(words('a1'), hot='key word')`, `text`
 **Mood:** `sky(name, t)`, `tint(color, t)` with day, dusk, night, studio, deep, paper
 
+**Change a model:** `colour(kid, 'Jacket', '#E8413A')` and `colour(kid, 'Hood', '#E8413A')` paint one part of `hero` or `hoodie_kid`: `Jacket`, `Hood`, `Trousers`, `Skin`, `Shoes`. `colour(cup, '#FFC93A')` paints a whole model in one flat color. In the browser way `repaint(robot, '#FFC93A')` changes the color but keeps light and dark parts and the face: best for the robot and for props with details. `size` in `use` makes it giant or tiny. The change is only in this video; the library stays as it is.
+**Build a small thing:** `ball`, `block`, `tube`, `ring`, `eyes`, then `group('scooter', a, b, c)` to move them as one.
+
 **Only in the Blender way:** `rain(t0, t1, at, size=(4.5, 3))` for a field of rain (half width, half depth) and `sweat(who, t)` for a drop that runs down the head.
 
 **Only in the browser way** (example: `videos/campfire/scene.js`):

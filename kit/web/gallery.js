@@ -1,6 +1,7 @@
 // The model page: a stage in 3D (viewer in toon.js) and a picture of every model in models/index.json
 import { viewer, FACES } from './toon.js';
-const $ = s => document.querySelector(s), nice = id => (id[0].toUpperCase() + id.slice(1)).replaceAll('_', ' '), KIND = { characters: 'Character', props: 'Thing', environments: 'Place' }, COLOURS = { Blue: '#2F6BFF', Red: '#E8413A', Orange: '#F28A1E', Green: '#1FA37A', Purple: '#8A5BE0', Black: '#2A2C36' }, POSES = 'idle walk wave think sit hug grab drink carry cheer point crouch'.split(' ');
+import { say } from './text.js';
+const $ = s => document.querySelector(s), nice = id => (id[0].toUpperCase() + id.slice(1)).replaceAll('_', ' '), KIND = { characters: 'people', props: 'things', environments: 'places' }, COLOURS = { Blue: '#2F6BFF', Red: '#E8413A', Orange: '#F28A1E', Green: '#1FA37A', Purple: '#8A5BE0', Black: '#2A2C36' }, POSES = 'idle walk wave think sit hug grab drink carry cheer point crouch'.split(' ');
 const get = async u => (await fetch(u)).json(), [models, views] = await Promise.all([get('models/index.json'), get('models/views.json')]), tiles = {}; let film = [], now, kind = '', v;
 try { film = JSON.parse(localStorage.getItem('film') || '[]').filter(id => models.some(m => m.id === id)); } catch { }
 const order = ['hoodie_kid', 'hero', 'robot']; models.sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9) || Object.keys(KIND).indexOf(a.kind) - Object.keys(KIND).indexOf(b.kind) || a.id.localeCompare(b.id));
@@ -16,19 +17,21 @@ $('#q').oninput = filter; for (const c of document.querySelectorAll('[data-k]'))
 
 function drawFilm() {
   try { localStorage.setItem('film', JSON.stringify(film)); } catch { } for (const m of models) tiles[m.id].querySelector('i').textContent = film.includes(m.id) ? '✓' : '';
-  $('#cast').hidden = !film.length; $('#castText').innerHTML = `In your film: <b>${film.map(nice).join(', ')}</b>`; if (now) $('#add').textContent = film.includes(now) ? 'Remove from my film' : 'Add to my film';
+  $('#cast').hidden = !film.length; $('#castText').innerHTML = `<b>${film.map(nice).join(', ')}</b>`; if (now) $('#add').textContent = (film.includes(now) ? '✓ ' : '') + say('add');
 }
 $('#add').onclick = () => { film = film.includes(now) ? film.filter(x => x !== now) : [...film, now]; drawFilm(); }; $('#clear').onclick = () => { film = []; drawFilm(); };
 
 function chips(box, names, pick, on) { const d = $(box + ' div'); d.replaceChildren(...names.map(n => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = nice(n); b.setAttribute('aria-pressed', n === on); b.onclick = () => { pick(n); for (const x of d.children) x.setAttribute('aria-pressed', x === b); }; return b; })); }
+const info = () => { const m = models.find(x => x.id === now), s = m.size || []; $('#info').textContent = `${say(KIND[m.kind])}${s.length ? `, ${s[2]} m` : ''}: "${now}"`; };
+addEventListener('words', () => { info(); drawFilm(); });
 async function show(id) {
-  const m = models.find(x => x.id === id), s = m.size || []; if (now) tiles[now].removeAttribute('aria-current'); now = id; tiles[id].setAttribute('aria-current', 'true');
-  $('#name').textContent = nice(id); $('#info').textContent = `${KIND[m.kind]}${s.length ? `, ${s[2]} m tall` : ''}. Ask for it as "${id}".`; drawFilm(); $('#wait').hidden = false; $('#wait').textContent = 'Loading the model'; history.replaceState(null, '', '#' + id);
+  if (now) tiles[now].removeAttribute('aria-current'); now = id; tiles[id].setAttribute('aria-current', 'true');
+  $('#name').textContent = nice(id); info(); drawFilm(); $('#wait').hidden = false; $('#wait').textContent = '…'; history.replaceState(null, '', '#' + id);
   try {
     if (!v) throw Error('no 3D'); const acts = await v.show(id); if (now !== id) return; $('#wait').hidden = true; for (const x of ['#poses', '#faces']) $(x).hidden = !acts;
     if (acts) { const hi = id === 'hoodie_kid' ? 'wave' : 'idle'; chips('#poses', POSES, v.pose, hi); chips('#faces', FACES.filter(f => f !== 'blink'), v.face, hi === 'wave' ? 'happy' : 'neutral'); if (hi === 'wave') { v.pose('wave'); v.face('happy'); } }
     const dye = ['hero', 'hoodie_kid'].includes(id); $('#colours').hidden = !dye; if (dye) $('#colours div').replaceChildren(...Object.entries(COLOURS).map(([n, c]) => { const b = document.createElement('button'); b.className = 'dot'; b.style.background = c; b.setAttribute('aria-label', `${n} jacket`); b.title = n; b.onclick = () => { v.colour('Jacket', c); v.colour('Hood', c); }; return b; }));
-  } catch (e) { if (now === id) { console.error(e); $('#wait').textContent = v ? 'This model did not load. Check your connection and tap it again.' : 'Your browser has 3D switched off. The pictures below still work.'; } }
+  } catch (e) { if (now === id) { console.error(e); $('#wait').textContent = '↻ 3D'; } }
 }
 const step = d => { const l = shown().length ? shown() : models, i = l.findIndex(m => m.id === now); show(l[(i + d + l.length) % l.length].id); };
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1); $('#in').onclick = () => v?.zoom(.8); $('#out').onclick = () => v?.zoom(1.25);

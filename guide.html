@@ -1,85 +1,44 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your first film in 7 steps: What If Toon Kit</title><meta name="description" content="A simple step-by-step guide: download the free kit, render the example, and make your own 3D cartoon with AI.">
+<title>Your first film in 7 steps: What If Toon Kit</title><meta name="description" content="A simple guide: download the free kit, give it to Claude, type your idea and make a 3D cartoon.">
 <link rel="icon" href="docs/guide/icon.webp"><link rel="stylesheet" href="kit/web/site.css">
 <style>
-.hero{background:var(--sun);border-bottom:var(--line)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding:56px 0}
-.hero h1{font-size:clamp(42px,6.2vw,88px)}.hero p{font-size:21px;margin:20px 0 26px;max-width:42ch}.hero figure{margin:0;border:var(--line);border-radius:20px;overflow:hidden;box-shadow:0 8px 0 var(--ink);background:var(--ink)}.hero figcaption{color:var(--paper);font-size:16px;padding:10px 16px}
-.os{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.os span{font-weight:650;margin-right:4px}.os .chip{background:var(--card);min-width:110px}.os .chip[aria-pressed=true]{background:var(--ink)}
-.page{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;padding-top:56px}
-.rail{position:sticky;top:100px;align-self:start}.rail ol{list-style:none;margin:0;padding:0}.rail a{display:flex;align-items:center;gap:13px;padding:8px 0;text-decoration:none;font-weight:600;font-size:17px;color:var(--soft)}
-.rail i{flex:none;width:34px;height:34px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font:700 15px Inter;}.rail a[aria-current]{color:var(--ink)}.rail a[aria-current] i{background:var(--sun);border-color:var(--ink)}.rail a.done i{background:var(--ink);border-color:var(--ink);color:var(--sun)}
-.rail p{font-size:16px;color:var(--soft);margin-top:14px}
-.step{background:var(--card);border:var(--line);border-radius:26px;margin-bottom:44px;overflow:hidden;scroll-margin-top:92px}
-.step>header{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:end;padding:34px 38px 0;background:var(--c);border-bottom:var(--line);min-height:212px}.step header div{padding-bottom:32px}.step .n{font:700 17px Inter;letter-spacing:-.02em;margin-bottom:12px}.step h2{font-size:clamp(32px,3.9vw,52px)}.step header img{width:210px;height:200px;object-fit:contain;object-position:bottom}
-.in{padding:32px 38px 34px}.in>p.say{font-size:20px;max-width:56ch;margin-bottom:24px}
-.do{list-style:none;counter-reset:a;margin:0;padding:0;display:grid;gap:22px}.do>li{counter-increment:a;display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px}.do>li::before{content:counter(a,lower-alpha);width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 15px Inter;line-height:1}
-.do p+*{margin-top:12px}.do b{font-weight:700}
-.cmd{display:flex;align-items:center;gap:12px;background:var(--ink);color:#FFE9BE;border-radius:14px;padding:9px 9px 9px 20px}.cmd code{flex:1;font:500 17px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}.cmd button{min-height:44px;min-width:78px;border:0;border-radius:9px;background:var(--sun);color:var(--ink);font:700 16px Inter;cursor:pointer}.cmd.talk code{font-family:var(--body);font-size:18px}
-.see{margin-top:28px;border:2px dashed #1D140D55;border-radius:18px;padding:20px 22px}.see h3{font-size:20px;letter-spacing:-.03em;margin-bottom:12px}.see pre{margin:0;font:500 15px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.see img{border-radius:12px}.see p+img,.see p+pre{margin-top:14px}
-.ok{color:#256B2E;font-weight:700}
-details{margin-top:18px;border-top:2px solid #1D140D1f;padding-top:16px}summary{cursor:pointer;font-weight:700;min-height:32px}details p{margin-top:8px;max-width:62ch}
-.ways{display:grid;grid-template-columns:1fr 1fr;gap:16px}.way{border:2px solid var(--ink);border-radius:18px;padding:20px}.way h3{font-size:23px;margin-bottom:4px}.way .cost{font-weight:700;color:var(--fire);margin-bottom:10px}.way p{font-size:17px}
-.end{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.fin{text-align:center;padding:30px 0 0}.fin h2{font-size:clamp(34px,5vw,60px)}.fin p{margin:14px auto 24px;max-width:46ch}
-[data-os]{display:none}.mac [data-os=mac],.win [data-os=win]{display:block}.mac span[data-os=mac],.win span[data-os=win]{display:inline}.mac .cmd[data-os=mac],.win .cmd[data-os=win]{display:flex}
-@media(max-width:900px){.hero .wrap,.page{grid-template-columns:minmax(0,1fr)}.hero .wrap{padding:34px 0;gap:26px}.page{padding-top:26px;gap:22px}.rail{position:static}.rail ol{display:flex;justify-content:space-between}.rail a{padding:0}.rail a i{width:40px;height:40px}.rail a span,.rail p{display:none}.step>header{grid-template-columns:minmax(0,1fr) 112px;padding:24px 20px 0;min-height:0;gap:10px}.step header div{padding-bottom:22px}.step header img{width:112px;height:130px}.in{padding:24px 20px}.ways{grid-template-columns:1fr}.cmd{padding-left:14px}.cmd code{font-size:15px}.end .btn{flex:1}}
-</style></head><body class="mac">
-<header class="top"><div class="wrap"><a class="name" href="index.html">What If Toon Kit</a><a href="index.html">Models</a><a href="guide.html" aria-current="page">Guide</a><a class="btn hot small" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip">Download</a></div></header>
-<main>
-<section class="hero"><div class="wrap"><div><h1>Your first film in 7 steps</h1><p><b>Your idea and a prompt. That is all you bring.</b> Copy one line, press Enter, look at the result, go on. Start by choosing your computer.</p>
-<div class="os" role="group" aria-label="Your computer"><button class="chip" data-set="mac" aria-pressed="true">Mac</button><button class="chip" data-set="win" aria-pressed="false">Windows</button></div></div>
-<figure><img src="docs/robot-coffee.jpg" alt="Pictures from the example film: a robot makes a coffee and drinks it"><figcaption>You will render this example in step 4.</figcaption></figure></div></section>
-<div class="wrap page">
-<nav class="rail" aria-label="Steps"><ol>
-<li><a href="#step-1"><i>1</i><span>Download</span></a></li><li><a href="#step-2"><i>2</i><span>Install</span></a></li><li><a href="#step-3"><i>3</i><span>Check</span></a></li><li><a href="#step-4"><i>4</i><span>Try the example</span></a></li><li><a href="#step-5"><i>5</i><span>Tell the AI</span></a></li><li><a href="#step-6"><i>6</i><span>Add your voice</span></a></li><li><a href="#step-7"><i>7</i><span>Make the film</span></a></li></ol><p id="left" role="status"></p></nav>
-<div>
-<section class="step" id="step-1" style="--c:#FFD98A"><header><div><p class="n">Step 1 of 7</p><h2>Download the kit</h2></div><img src="docs/guide/1.webp" alt=""></header><div class="in">
-<p class="say">One folder holds everything: the models, the sounds and the tools.</p>
-<ol class="do"><li><div><p>Download the ZIP file. It is about 60 MB.</p><a class="btn hot" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip">Download the kit</a></div></li><li><div><p><span data-os="mac">Double-click the ZIP to open it.</span><span data-os="win">Right-click the ZIP and choose <b>Extract All</b>.</span></p></div></li><li><div><p>Move the new folder to your Desktop.</p></div></li></ol>
-<div class="see"><h3>You should see</h3><p>A folder named <b>what-if-toon-kit-main</b> on your Desktop.</p></div></div></section>
-
-<section class="step" id="step-2" style="--c:#F7B58C"><header><div><p class="n">Step 2 of 7</p><h2>Install the free helpers</h2></div><img src="docs/guide/2.webp" alt=""></header><div class="in">
-<p class="say">FFmpeg joins pictures and sound into a video. Chrome draws the pictures. You only do this once.</p>
-<ol class="do"><li><div><p><span data-os="mac">Open the app called <b>Terminal</b>. Press Command and Space, type Terminal, press Enter.</span><span data-os="win">Open the app called <b>Terminal</b>. Press the Windows key, type Terminal, press Enter.</span></p></div></li>
-<li><div><p><span data-os="mac">Install FFmpeg. This line needs <a href="https://brew.sh">Homebrew</a>, so get that first if you do not have it.</span><span data-os="win">Install FFmpeg and Python, one line after the other. Then close Terminal and open it again.</span></p><div class="cmd" data-os="mac"><code>brew install ffmpeg</code></div><div class="cmd" data-os="win"><code>winget install Gyan.FFmpeg</code></div><div class="cmd" data-os="win"><code>winget install Python.Python.3.13</code></div></div></li>
-<li><div><p>Install <a href="https://www.google.com/chrome/">Chrome</a> if you do not have it. Edge works too.</p></div></li></ol>
-<details><summary>Do I need Blender?</summary><p>No. The browser way needs only Chrome and is much faster. Install <a href="https://www.blender.org/download/">Blender 5</a> later if you want to change scenes by hand or save new models for every film.</p></details></div></section>
-
-<section class="step" id="step-3" style="--c:#F3D3B0"><header><div><p class="n">Step 3 of 7</p><h2>Check that it works</h2></div><img src="docs/guide/3.webp" alt=""></header><div class="in">
-<p class="say">Terminal has to stand inside your folder. Then one line tells you if anything is missing.</p>
-<ol class="do"><li><div><p><span data-os="mac">Type <b>cd</b> and a space, drag the folder into the Terminal window, press Enter.</span><span data-os="win">Open the folder, right-click an empty spot in it and choose <b>Open in Terminal</b>.</span></p></div></li>
-<li><div><p>Copy this line, paste it, press Enter.</p><div class="cmd"><code data-py>python3 kit/make.py check</code></div></div></li></ol>
-<div class="see"><h3>You should see</h3><pre><span class="ok">OK</span>  FFmpeg
-<span class="ok">OK</span>  Browser     Google Chrome
-<span class="ok">OK</span>  Models      197 ready to use
---  ElevenLabs  no key. Optional</pre></div>
-<details><summary>A line says "missing" or "not found"</summary><p>FFmpeg and Browser must say OK. Blender and ElevenLabs are optional. The line shows the link to what is missing. Install it, open Terminal again and repeat this step.</p></details>
-<details data-os="mac"><summary>My Mac asks to install developer tools</summary><p>Say yes. Python comes with them. When it is done, paste the line again.</p></details></div></section>
-
-<section class="step" id="step-4" style="--c:#FFC02E"><header><div><p class="n">Step 4 of 7</p><h2>Render the example film</h2></div><img src="docs/guide/4.webp" alt=""></header><div class="in">
-<p class="say">A robot makes a coffee, then drinks it. If this film works, yours will too.</p>
-<ol class="do"><li><div><p>Paste this line and wait. It took about 40 seconds on our test Mac.</p><div class="cmd"><code data-py>python3 kit/make.py render robot-coffee --web</code></div></div></li><li><div><p>Open the film in your folder: <b>videos</b>, <b>robot-coffee</b>, <b>out</b>, <b>final.mp4</b>.</p></div></li></ol>
-<div class="see"><h3>You should see</h3><p>A 23 second film with music and sounds. It has no voice yet, because the voice will be yours.</p></div></div></section>
-
-<section class="step" id="step-5" style="--c:#F2A27A"><header><div><p class="n">Step 5 of 7</p><h2>Tell the AI your idea</h2></div><img src="docs/guide/5.webp" alt=""></header><div class="in">
-<p class="say">Say it like you would to a friend. The AI writes the lines, builds the scene and checks its own pictures.</p>
-<ol class="do"><li><div><p>Choose how you want to work.</p><div class="ways"><div class="way"><h3>Claude Code</h3><p class="cost">Needs a paid Claude plan</p><p>Open your folder in <a href="https://claude.com/claude-code">Claude Code</a>. It does everything inside the folder for you.</p></div><div class="way"><h3>Free Claude chat</h3><p class="cost">$0, slower, with usage limits</p><p>Open <a href="https://claude.ai">claude.ai</a>. Attach <b>AGENTS.md</b>, <b>MODELS.md</b> and the example's <b>script.json</b> and <b>scene.js</b>. You save the files it writes.</p></div></div></div></li>
-<li><div><p>Send this. Change the question to your own idea.</p><div class="cmd talk"><code id="ask"></code></div><p style="margin-top:12px"><a href="index.html#models">Choose other models</a> and this sentence changes with them.</p></div></li>
-<li><div><p>Change any model with a prompt too. The color, the size, the clothes: just say it.</p><div class="cmd talk"><code>Make the hoodie red, the robot gold and the donut giant.</code></div></div></li>
-<li><div><p>Look at the picture it shows you, then ask for changes.</p><div class="cmd talk"><code>Make the ghost angrier, and zoom in on the clock.</code></div></div></li></ol>
-<details><summary>Where do the files go with the free chat?</summary><p>First run this line. It makes a folder in <b>videos</b> with the same two files inside. Replace them with the ones the AI wrote.</p><div class="cmd" style="margin-top:12px"><code data-py>python3 kit/make.py new "My video"</code></div></details></div></section>
-
-<section class="step" id="step-6" style="--c:#F6CFA0"><header><div><p class="n">Step 6 of 7</p><h2>Add your voice</h2></div><img src="docs/guide/6.webp" alt=""></header><div class="in">
-<p class="say">Your phone is good enough. Record in a quiet room, one file for each line.</p>
-<ol class="do"><li><div><p>Name each recording after its line: <b>a1</b>, <b>a2</b>, <b>a3</b>. WAV, MP3 and M4A all work.</p></div></li><li><div><p>Put them into the <b>voice</b> folder of your video.</p></div></li><li><div><p>Paste this line. Use the name of your own video folder.</p><div class="cmd"><code data-py>python3 kit/make.py voice my-video</code></div></div></li></ol>
-<div class="see"><h3>What happens</h3><p>The kit measures your voice and moves the pictures to fit it.</p></div>
-<details><summary>I do not want to use my own voice</summary><p>Any voice tool works, if you save one file per line. The kit can also use ElevenLabs with your own key. Ask the AI: "Add an ElevenLabs voice." Keep your key in the .env file and never paste it into a chat.</p></details></div></section>
-
-<section class="step" id="step-7" style="--c:#FFD98A"><header><div><p class="n">Step 7 of 7</p><h2>Make your film</h2></div><img src="docs/guide/7.webp" alt=""></header><div class="in">
-<p class="say">Last line. Then get some popcorn.</p>
-<ol class="do"><li><div><p>Render your video.</p><div class="cmd"><code data-py>python3 kit/make.py render my-video --web</code></div></div></li><li><div><p>Open <b>final.mp4</b> in your video's <b>out</b> folder.</p></div></li><li><div><p>Watch all of it once before you post. Is every word right? Can you read all the text? Are the facts true?</p></div></li></ol>
-<div class="see"><h3>You made a film</h3><p>For the next one, start again at step 5.</p></div></div></section>
-<div class="fin"><h2>Need a cast?</h2><p>Turn every model in 3D and choose who plays in your next film.</p><a class="btn hot" href="index.html">See all the models</a></div>
-</div></div><div class="wrap"><section class="thanks"><div><h2>Did this help you?</h2><p>The kit is a free gift from IM.DAI. Subscribe to the channel and like the video. It helps us make the next one.</p><a class="btn" href="https://www.youtube.com/@imdai.living">Subscribe on YouTube</a></div><img src="docs/guide/thanks.webp" alt="" loading="lazy"></section></div>
+.hero h1{font-size:clamp(44px,6.1vw,76px)}.hero h1 span{display:inline-block}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin-top:38px}.seg{display:flex;padding:4px;border-radius:26px;background:var(--card)}.seg .chip{background:none}.seg .chip[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 5px #00000024}.seg small{font-size:14px;font-weight:400;color:var(--soft);margin-inline-start:5px}
+.guide{width:min(980px,100% - 44px);margin-inline:auto;display:grid;gap:22px}.go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+.step{position:relative;background:var(--card);border-radius:32px;padding:46px 270px 48px 52px;scroll-margin-top:76px;min-height:270px}html[dir=rtl] .step{padding:46px 52px 48px 270px}
+.step header i{font:600 19px var(--head);font-style:normal;color:var(--fire)}.step h2{font-size:clamp(30px,4vw,44px);margin:4px 0 22px}.step header img{position:absolute;inset-inline-end:44px;top:46px;width:180px;height:180px;object-fit:contain}
+.step p{margin-top:16px}.step p b{font-weight:600}.step .key{font-weight:600;margin:0 0 18px}.step .tip{font-size:16px;color:var(--soft)}.step .see{margin-top:22px;overflow-wrap:anywhere}.step .see i{font-style:normal;font-weight:600;color:#1B7F37;margin-inline-end:4px}.step [data-w]>.btn{margin-top:18px}
+.cmd{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border-radius:16px;padding:8px;padding-inline-start:20px}.cmd code{flex:1;font:500 16px/1.5 var(--mono);letter-spacing:0;overflow-wrap:anywhere}.cmd.talk code{font:400 18px/1.45 var(--body)}.cmd button{flex:none;min-height:44px;width:44px;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:var(--card);cursor:pointer;transition:background .2s}.cmd button:hover{background:#E8E8ED}
+[data-os],[data-w]{display:none}.mac [data-os=mac],.win [data-os=win],.code [data-w=code],.chat [data-w=chat]{display:block}.mac .cmd[data-os=mac],.win .cmd[data-os=win]{display:flex}
+@media(max-width:760px){.guide{width:calc(100% - 28px);gap:14px}.step,html[dir=rtl] .step{padding:28px 22px 30px;border-radius:26px;min-height:0}.step header{padding-inline-end:104px;min-height:92px}.step header img{width:96px;height:96px;top:22px;inset-inline-end:18px}.step h2{font-size:28px;margin-bottom:12px}.step .key{margin-top:0}.pick{gap:12px;margin-inline:-6px}.seg .chip{padding:6px 14px;font-size:15px;line-height:1.25;white-space:normal}.seg [data-way]{flex:1}.seg small{display:block;font-size:13px;margin:0}}
+</style></head><body class="mac code">
+<header class="top"><div class="wrap"><a class="name" href="index.html" dir="ltr">What If Toon Kit</a><a href="index.html" data-t="models">Models</a><a href="guide.html" aria-current=page data-t="guide">Guide</a><details class="locale-menu" id="language"><summary><img class="locale-flag" src="kit/web/flags/gb.svg" alt=""><span class="locale-current" dir="auto">English</span><span class="chevron" aria-hidden="true"></span></summary><div class="locale-panel" role="group"></div></details><a class="btn hot small" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip" data-t="download">Download</a></div></header>
+<main><section class="hero wrap"><h1 data-t="big" data-lines><span>Your idea.</span> <span>One prompt.</span> <span>A film.</span></h1><p data-t="h">Your first film in 7 steps</p><div class="go"><a class="btn hot" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip" data-t="download">Download</a><a class="btn plain" href="index.html" data-t="models">Models</a></div>
+<div class="pick" dir="ltr"><div class="seg"><button class="chip" data-set="mac" aria-pressed="true">Mac</button><button class="chip" data-set="win" aria-pressed="false">Windows</button></div><div class="seg"><button class="chip" data-way="code" aria-pressed="true">Claude Code <small data-t="paid">paid plan</small></button><button class="chip" data-way="chat" aria-pressed="false"><span data-t="chat">Free Claude chat</span> <small>$0</small></button></div></div></section>
+<div class="guide">
+<section class="step" id="step-1"><header><i>1</i><h2 data-t="s1">Download the kit</h2><img src="docs/guide/1.webp" alt="" loading="lazy"></header>
+<a class="btn hot" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip" data-t="download">Download</a><p data-t="s1a">Unzip it. Put the folder on your Desktop.</p><p class="see"><i>✓</i> <b dir="ltr">what-if-toon-kit-main</b></p>
+</section>
+<section class="step" id="step-2"><header><i>2</i><h2 data-t="s2">Install the free tools</h2><img src="docs/guide/2.webp" alt="" loading="lazy"></header>
+<p data-t="s2a" data-href="https://www.google.com/chrome/">Install <a href="https://www.google.com/chrome/">Chrome</a>. Then open <b dir="auto">Terminal</b>, paste this line and press Enter.</p><div class="cmd" dir="ltr" data-os="mac"><code>brew install ffmpeg</code></div><p class=tip data-os=mac data-t="s2m" data-href="https://brew.sh">Does it say &quot;brew not found&quot;? Install <a href="https://brew.sh">Homebrew</a> first.</p><div class="cmd" dir="ltr" data-os="win"><code>winget install Gyan.FFmpeg Python.Python.3.13</code></div>
+</section>
+<section class="step" id="step-3"><header><i>3</i><h2 data-t="s3">Check your computer</h2><img src="docs/guide/3.webp" alt="" loading="lazy"></header>
+<p data-os=mac data-t="s3m">In Terminal, type <b dir="auto">cd</b> and a space. Drag the folder in and press Enter. Then paste this line:</p><p data-os=win data-t="s3w">Open the folder, right-click an empty spot and choose <b dir="auto">Open in Terminal</b>. Then paste this line:</p><div class="cmd" dir="ltr"><code data-py>python3 kit/make.py check</code></div><p class="see"><i>✓</i> <span data-t="s3see"><b dir="auto">OK</b> next to FFmpeg and Browser</span></p>
+</section>
+<section class="step" id="step-4"><header><i>4</i><h2 data-t="s4">Make the example film</h2><img src="docs/guide/4.webp" alt="" loading="lazy"></header>
+<div class="cmd" dir="ltr"><code data-py>python3 kit/make.py render robot-coffee --web</code></div><p class="see"><i>✓</i> <b dir="ltr">videos / robot-coffee / out / final.mp4</b></p>
+</section>
+<section class="step" id="step-5"><header><i>5</i><h2 data-t="s5">Give the kit to Claude</h2><img src="docs/guide/5.webp" alt="" loading="lazy"></header>
+<p class=key data-t="s5n">Claude must read the kit first. Then it can make films with it.</p><div data-w="code"><p data-t="s5a" data-href="https://claude.com/download">Install the <a href="https://claude.com/download">Claude app</a>, open it and click <b dir="auto">Code</b>.</p><p data-t="s5b">Choose <b dir="auto">Local</b>, then <b dir="auto">Open folder…</b>, and pick <b dir="auto">what-if-toon-kit-main</b>.</p></div><div data-w="chat"><p data-t="s5c" data-href="https://claude.ai/new">Download this file. Open a <a href="https://claude.ai/new">new Claude chat</a> and drop the file in.</p><a class="btn" href="drop-into-claude.txt" download dir="ltr">drop-into-claude.txt</a></div><div class="cmd talk"><code data-t="p0">Read this kit. What can we make with it?</code></div>
+</section>
+<section class="step" id="step-6"><header><i>6</i><h2 data-t="s6">Type your idea</h2><img src="docs/guide/6.webp" alt="" loading="lazy"></header>
+<div class="cmd talk"><code id="ask"></code></div><div class="cmd talk"><code data-t="p2">Make the hoodie red, the robot gold and the donut giant.</code></div><div class="cmd talk"><code data-t="p3">Make the ghost angrier and zoom in on the clock.</code></div><div data-w="chat"><p data-t="s6e">Make a folder for your film. Save the two files from Claude in it: <b dir="auto">script.json</b> and <b dir="auto">scene.js</b>.</p><div class="cmd" dir="ltr"><code data-py>python3 kit/make.py new my-video</code></div><p data-t="s6f">Make a picture. Drop <b dir="auto">out / preview.jpg</b> into the chat and say what to change.</p><div class="cmd" dir="ltr"><code data-py>python3 kit/make.py preview my-video --web</code></div></div>
+</section>
+<section class="step" id="step-7"><header><i>7</i><h2 data-t="s7">Add your voice and make the film</h2><img src="docs/guide/7.webp" alt="" loading="lazy"></header>
+<p data-t="s7a">Record each line with your phone. Name the files <b dir="auto">a1</b>, <b dir="auto">a2</b>, <b dir="auto">a3</b> and put them in <b dir="auto">videos / my-video / voice</b>.</p><div class="cmd" dir="ltr"><code data-py>python3 kit/make.py voice my-video</code></div><div class="cmd" dir="ltr"><code data-py>python3 kit/make.py render my-video --web</code></div><p class="see"><i>✓</i> <b dir="ltr">videos / my-video / out / final.mp4</b></p>
+</section>
+</div>
+<div class="wrap"><section class="thanks"><div><p data-t="gift">This kit is a free gift from IM.DAI. If it helps you, please subscribe.</p><a class="btn" href="https://www.youtube.com/@imdai.living" data-t="sub">Subscribe on YouTube</a></div><img src="docs/guide/thanks.webp" alt="" loading="lazy"></section></div>
 </main>
-<footer><div class="wrap"><span>Free to use, MIT license.</span><a href="https://github.com/tranviendai/what-if-toon-kit">GitHub</a><a href="https://www.youtube.com/@imdai.living">Made for you by IM.DAI on YouTube</a></div></footer>
-<script src="kit/web/guide.js"></script></body></html>
+<footer><div class="wrap" dir="ltr"><span>MIT license</span><a href="https://github.com/tranviendai/what-if-toon-kit">GitHub</a><a href="https://www.youtube.com/@imdai.living">IM.DAI</a></div></footer>
+<script type="module" src="kit/web/guide.js"></script></body></html>
