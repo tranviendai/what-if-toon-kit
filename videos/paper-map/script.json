@@ -1,0 +1,19 @@
+{
+  "title": "Why is a marathon 42.195 km?",
+  "style": "Paper Atlas",
+  "size": [1080, 1920],
+  "length": 29.6,
+  "music": "lofi",
+  "voice_id": "",
+  "voice_model": "eleven_flash_v2_5",
+  "lines": [
+    {"id": "a1", "at": 0.3, "text": "Why is a marathon 42.195 kilometers?"},
+    {"id": "a2", "text": "Legend says: a Greek messenger ran from Marathon to Athens."},
+    {"id": "a3", "text": "Then he dropped dead. Great advertising!"},
+    {"id": "a4", "text": "So in 1896, the first Olympic marathon was about 40 kilometers."},
+    {"id": "a5", "text": "In 1908, London started at Windsor Castle"},
+    {"id": "a6", "text": "and finished at the royal box. 26.2 miles!"},
+    {"id": "a7", "text": "In 1921, that odd number became the rule."},
+    {"id": "a8", "text": "So blame the castle for those last two kilometers."}
+  ]
+}

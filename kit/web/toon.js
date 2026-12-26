@@ -20,7 +20,7 @@ function at(list, t) {
   const a = list[i], b = list[i + 1], u = (a.how ? EASE[a.how] : smooth)((t - a.t) / (b.t - a.t)); return a.v.map((x, j) => lerp(x, b.v[j], u));
 }
 const base = (o, p) => p === 'rotation' ? [o.rotation.x / rad, o.rotation.y / rad, o.rotation.z / rad] : (p === 'location' ? o.position : o.scale).toArray();
-export function key(o, path, t, value, how) { const k = o.userData.keys ??= {}; put(k[path] ??= [], t, value === undefined ? now(o, path, t) : vec(value), how); }
+export function key(o, path, t, value, how) { const k = o.userData.keys ??= {}, v = value === undefined ? now(o, path, t) : vec(value); put(k[path] ??= [], t, v, how); }
 export function now(o, path, t) { const k = o.userData.keys?.[path]; return k ? [...at(k, t)] : base(o, path); }
 function setKeys(o, t) { const k = o.userData.keys; if (!k) return; if (k.location) o.position.set(...at(k.location, t)); if (k.scale) o.scale.set(...at(k.scale, t)); if (k.rotation) o.rotation.set(...at(k.rotation, t).map(d => d * rad)); }
 
@@ -76,7 +76,6 @@ const flatten = (o, a = []) => { o.traverse(x => a.push(x)); return a; };
 /** colour(hero, 'Jacket', '#4C8DF0') changes one part; colour(prop, '#FF8800') paints everything */
 export function colour(o, nameOrColor, next) { for (const x of flatten(o)) if (x.material?.uniforms && !x.userData.ink && (!next || x.name.split('.')[0] === nameOrColor || x.userData.part === nameOrColor)) { x.material.uniforms.uUse.value = 1; x.material.uniforms.uColor.value = srgb(next || nameOrColor); } }
 
-/** sky('day' | 'dusk' | 'night' | 'studio' | 'deep' | 'paper'), with a second: the sky changes then */
 /** repaint(robot, '#FFC93A') gives a model a new color but keeps its light and dark parts, its eyes and its screen */
 export function repaint(o, color) {
   const [r, g, b] = srgb(color).toArray();
@@ -85,6 +84,7 @@ export function repaint(o, color) {
     for (let i = 0; i < c.count; i++) { const R = c.getX(i), G = c.getY(i), B = c.getZ(i), m = (R + G + B) / 3, k = Math.min(1, m * 1.25); if (m > .3 && B - R < .3) c.setXYZ(i, k * r, k * g, k * b); }
   }
 }
+/** sky('day' | 'dusk' | 'night' | 'studio' | 'deep' | 'paper'), with a second: the sky changes then */
 export function sky(name = 'day', t) { put(S.sky, t ?? 0, SKIES[name].flatMap(c => new THREE.Color(c).toArray())); if (t === undefined) tint(TINTS[name], 0); }
 export function tint(color, t = 0) { put(S.tint, t, typeof color === 'string' ? new THREE.Color(color).toArray() : [...color]); }
 
@@ -222,12 +222,12 @@ const pop = u => u < .08 ? lerp(.7, 1.08, u / .08) : u < .15 ? lerp(1.08, 1, (u 
 function letters(c, body, x, y, size, color, align = 'center') { c.font = `700 ${size}px Inter`; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.letterSpacing = `${-size * .02}px`; c.lineWidth = size * .2; c.strokeStyle = INK; c.strokeText(body, x, y); c.fillStyle = color; c.fillText(body, x, y); }
 export function text(t0, t1, body, { x = 0, y = 0, size = .1, color = WHITE } = {}) { hud(t0, t1, x, y, (c, t, H) => { c.scale(pop(t - t0), pop(t - t0)); letters(c, body, 0, 0, size * H, color); }); }
 /** ALL CAPS words; words in `hot` get the colour. Two to four words at a time read best. */
-export function caption(t0, t1, body, { hot = '', color = YELLOW, y = -.70, size = .10 } = {}) {
+export function caption(t0, t1, body, { hot = '', color = YELLOW, y = EP.size[1] > EP.size[0] ? -.42 : -.70, size = .10 } = {}) {
   const clean = w => w.replace(/^[.,!?]+|[.,!?]+$/g, ''), H0 = new Set(hot.toUpperCase().split(/\s+/).map(clean)), W = body.toUpperCase().split(' ');
-  hud(t0, t1, 0, y, (c, t, H, w) => { let s = size * (EP.size[1] > EP.size[0] ? 1.25 : 1) * H * .98; c.font = `700 ${s}px Inter`; c.letterSpacing = `${-s * .02}px`; const full = c.measureText(W.join(' ')).width; s *= Math.min(1, w * .86 / full); c.font = `700 ${s}px Inter`; c.letterSpacing = `${-s * .02}px`; c.scale(pop(t - t0), pop(t - t0)); let x = -c.measureText(W.join(' ')).width / 2; for (const k of W) { letters(c, k, x, 0, s, H0.has(clean(k)) ? color : WHITE, 'left'); x += c.measureText(k + ' ').width; } });
+  hud(t0, t1, 0, y, (c, t, H, w) => { let s = size * (EP.size[1] > EP.size[0] ? 1.25 : 1) * H * .98; c.font = `700 ${s}px Inter`; c.letterSpacing = `${-s * .02}px`; const full = c.measureText(W.join(' ')).width; s *= Math.min(1, w * (EP.size[1] > EP.size[0] ? .74 : .86) / full); c.font = `700 ${s}px Inter`; c.letterSpacing = `${-s * .02}px`; c.scale(pop(t - t0), pop(t - t0)); let x = -c.measureText(W.join(' ')).width / 2; for (const k of W) { letters(c, k, x, 0, s, H0.has(clean(k)) ? color : WHITE, 'left'); x += c.measureText(k + ' ').width; } });
 }
 /** Word-synced captions: captions(words('a1'), {hot: 'coffee'}) */
-export function captions(list, { per = 3, ...k } = {}) { const stop = w => '.!?,:'.includes(w[0].at(-1)); let i = 0; while (i < list.length) { let n = i + 1; while (n < list.length && n - i < per && !stop(list[n - 1])) n++; if (n === list.length - 1 && !stop(list[n - 1])) n++; caption(list[i][1], n < list.length ? list[n][1] : list[n - 1][2] + .35, list.slice(i, n).map(w => w[0]).join(' '), k); i = n; } }
+export function captions(list, { per = 3, ...k } = {}) { const stop = w => '.!?,:'.includes(w[0].at(-1)); let i = 0; while (i < list.length) { let n = i + 1; while (n < list.length && n - i < per && !stop(list[n - 1])) n++; if (n === list.length - 1 && !stop(list[n - 1])) n++; caption(list[i][1], n < list.length ? list[n][1] : Math.min(list[n - 1][2] + .35, ...Object.values(EP.timing).map(l => l.start).filter(x => x >= list[n - 1][2] - .01)), list.slice(i, n).map(w => w[0]).join(' '), k); i = n; } }
 
 // ───────── effects
 export function sfx(t, name, volume = 1) { SFX.push([Math.round(Math.max(0, t) * 1000) / 1000, name, volume]); }

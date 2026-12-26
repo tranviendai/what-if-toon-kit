@@ -1,81 +1,116 @@
 # What If Toon Kit
 
-Make 3D cartoon videos by talking to an AI. You describe the idea, the AI writes the script and the scene, and your computer draws the film.
+Make 3D cartoon videos by talking to Claude. You describe the idea in one sentence. Claude writes the lines, builds the scene, checks its own pictures and makes the film on your computer.
 
-![The example film](docs/robot-coffee.jpg)
+![Four example films](docs/steps/films.webp)
 
-You get:
+- **More than 190 models** to use and change: characters, places and props. [Turn them in 3D](https://jzeno.online/toonkit/) or read [MODELS.md](MODELS.md).
+- **Six skills for Claude Code**: setup, planning, making, modelling, voice and review.
+- **Four example films** to learn from: a joke, a campfire with real light, an explainer, and a tall film for phones.
+- **Captions, camera, effects, sounds and music**, all timed to the spoken words.
+- **Two ways to draw the same film**: your browser (fast) or Blender.
 
-- **More than 190 models**: characters, places and props. See [MODELS.md](MODELS.md).
-- **Two ways to draw the same film**: Blender, or just your browser.
-- **Real shadows, lamps, fog, and 13 people who can act** in the browser way: see `videos/campfire`.
-- **Captions, camera moves, effects, sounds and music**, all timed to the spoken words.
-- **Skills and rules** for Claude Code. Other AI coding tools can read the same files.
+**[The guide with real pictures of every step](https://jzeno.online/toonkit/guide)**, in 91 languages.
 
-## See it first
+## Which Claude plan?
 
-- **[Every model in 3D](https://jzeno.online/toonkit/)**: turn it, pose it, pick your cast.
-- **[Your first film in 7 steps](https://jzeno.online/toonkit/guide)**: the simple guide, one step at a time, for Mac and Windows.
-
-Both pages are in this folder too. `python3 kit/make.py models` opens them on your computer.
-
-## Pick a way
-
-| | Blender way | Browser way |
+| | **Pro, Max or higher: recommended** | Free |
 |---|---|---|
-| You need | [Blender 5](https://www.blender.org/download/) and [FFmpeg](https://ffmpeg.org/download.html) | Chrome or Edge, and [FFmpeg](https://ffmpeg.org/download.html) |
-| The pictures are in | `scene.py` | `scene.js` (Three.js, already included) |
-| Look at it live | `python3 kit/make.py open robot-coffee` | `python3 kit/make.py web robot-coffee` |
-| Make the film | `python3 kit/make.py render robot-coffee` | `python3 kit/make.py render robot-coffee --web` |
-| Time for the 23 s example on our test Mac | about 5 to 6 minutes | about 40 seconds |
-| New models | save them for every later video | written in code, or taken from the ones included |
+| Works with | Claude Code: it opens this folder and works in it | the normal Claude chat |
+| Setup | type `/start`, Claude installs what is missing | you type three lines into Terminal |
+| Your part | the idea, and saying what to change | the same, plus saving files and sending pictures back |
+| Give it the kit | open this folder | add the files in [free-chat](free-chat/HOW-TO-USE.md) |
+| Speed | one sentence, then watch | several rounds, limited messages |
 
-Both use the same script, voice, models and sounds. Not sure? Start with the browser way.
+Claude Code needs a [paid plan](https://claude.com/pricing). The kit itself is free either way.
 
-## Start in three steps
+# With Claude Code (Pro and higher)
 
-1. **Install** Python 3.9 or newer, FFmpeg, and Blender or Chrome.
-   - Mac with [Homebrew](https://brew.sh): `brew install ffmpeg` and, if you want Blender, `brew install --cask blender`
-   - Windows: `winget install Gyan.FFmpeg` and `winget install BlenderFoundation.Blender`. Type `python` instead of `python3`.
-2. **Download** this folder (green Code button, Download ZIP) and open a terminal inside it.
-3. **Check and render the example:**
+### 1. Download
+
+Click the green **Code** button on [GitHub](https://github.com/tranviendai/what-if-toon-kit), then **Download ZIP**. Unzip it and put the folder on your Desktop.
+
+![Code, then Download ZIP](docs/steps/github.webp)
+
+### 2. Open it in Claude
+
+Install the [Claude app](https://claude.com/download), open it and click **Code**. Choose **Local**, then **Open folder…**, and pick `what-if-toon-kit-main`. Claude asks if you trust the folder: this kit brings its own skills and a short list of its own commands that run without asking ([see the list](.claude/settings.json)).
+
+Do you like the terminal more? Type `claude` inside the folder.
+
+### 3. Type `/start`
+
+Claude checks your computer, asks before it installs something, and makes the example film as a test.
+
+![A real first conversation](docs/steps/start.webp)
+
+### 4. Type your idea
+
+> Make a 30 second video: What if you never slept again? Use the hero, the bedroom and the ghost.
+
+![From one sentence to a preview](docs/steps/idea.webp)
+
+### 5. Change it by talking
+
+> Make the ghost angrier and zoom in on the clock.
+
+![Before and after one sentence](docs/steps/change.webp)
+
+Then add your voice (below) and say: *My voice is ready. Make the film.*
+
+### The skills
+
+Claude picks the right one by itself. You can also type its name.
+
+| Type | What it does |
+|---|---|
+| `/start` | checks the computer, installs what is missing, makes the example |
+| `/plan-video` | hook, lines and a shot list before anything is built |
+| `/make-video` | the scene, the preview, the film, long films in blocks |
+| `/make-model` | a new character, place or prop from your words or a picture |
+| `/add-voice` | your recordings, ElevenLabs, another language |
+| `/review-film` | looks at the finished film like a stranger and fixes the worst faults |
+
+### Prompts that work well
+
+- *Plan three hooks for: why do cats knock things off tables? Pick the best one and make it.*
+- *Make it tall for phones, 25 seconds.*
+- *Make a model of a rubber duck with sunglasses and put it on the table.*
+- *The middle is slow. Review the film and fix the three worst seconds.*
+- *Make the same film in Spanish.*
+
+# With the free Claude chat ($0)
+
+The chat cannot open a folder, so you give it the kit as files. [free-chat/HOW-TO-USE.md](free-chat/HOW-TO-USE.md) explains it on one page:
+
+1. Install [Chrome](https://www.google.com/chrome/) and FFmpeg. Mac with [Homebrew](https://brew.sh): `brew install ffmpeg`. Windows: `winget install Gyan.FFmpeg Python.Python.3.13`
+2. Open Terminal in this folder: `python3 kit/make.py check`
+3. Drag files 1 to 6 from `free-chat` into a [new chat](https://claude.ai/new) and type your idea.
+4. Download the two files Claude gives you and paste one line. It puts them in place and opens a preview:
 
 ```bash
-python3 kit/make.py check
+python3 kit/make.py take my-film
 ```
 
-```bash
-python3 kit/make.py render robot-coffee
-```
+5. Drop the preview into the chat and say what to change. When you like it: `python3 kit/make.py render my-film --web`
 
-The film is `videos/robot-coffee/out/final.mp4`. It has no voice yet, on purpose: the voice is yours to add.
+![The files in a new chat](docs/steps/chat.webp)
 
-## Your first video
+# Good to know for both
 
-The kit works through an AI: give it to Claude first, then type.
+## Browser way or Blender way
 
-| | Claude Code (paid plan, best way) | Free Claude chat ($0, slower) |
+| | Browser way | Blender way |
 |---|---|---|
-| Give it the kit | Claude app, **Code** tab, **Local**, **Open folder…**, pick this folder. Or run `claude` in a terminal inside it. | Drop [drop-into-claude.txt](drop-into-claude.txt) into a new chat on [claude.ai](https://claude.ai/new) |
-| Who saves and renders | Claude | You: save its two files into `videos/my-video`, run `preview`, show it the picture |
+| You need | Chrome or Edge, and [FFmpeg](https://ffmpeg.org/download.html) | [Blender 5](https://www.blender.org/download/) and FFmpeg |
+| The pictures are in | `scene.js` (Three.js, already included) | `scene.py` |
+| Look at it live | `python3 kit/make.py web robot-coffee` | `python3 kit/make.py open robot-coffee` |
+| Make the film | `python3 kit/make.py render robot-coffee --web` | `python3 kit/make.py render robot-coffee` |
+| Time for the 23 s example on our test Mac | under a minute | about 5 to 6 minutes |
 
-Then type something like:
-
-> Make a 40 second video: What if you never slept again? Use the hero, the bedroom and the ghost. Browser way.
-
-The AI writes the lines, builds the scene, looks at a preview sheet, fixes what looks wrong and renders. Then talk to it like an editor: "zoom in on the clock at 'midnight'", "make the ghost angrier".
-
-New model? Say: "Make a model of a rubber duck with sunglasses."
+Both use the same script, voice, models and sounds. Not sure? Take the browser way.
 
 **Other AIs** (Codex, Cursor, Gemini CLI and so on): most of them read `AGENTS.md`. If yours does not, start with "Read AGENTS.md first."
-
-**By hand:**
-
-```bash
-python3 kit/make.py new "What if you never slept again"
-```
-
-Change `script.json` and the scene file in the new folder, then use `voice --draft`, `preview` and `render`.
 
 ## Add a voice
 
@@ -100,12 +135,13 @@ The [make-video skill](.claude/skills/make-video/SKILL.md) explains how to plan 
 
 ```
 videos/     one folder per video: script.json, scene.py or scene.js, voice/, out/
+free-chat/  the kit as files for the free Claude chat
 models/     the models, with small pictures
 examples/   models made with code: a donut, a well with a bucket, a new character from the hero
 kit/        the engine: make.py runs everything
 index.html, guide.html   the 3D model page and the step-by-step guide
 rules/      how a good video looks
-.claude/skills/   make-video, make-model, add-voice
+.claude/skills/   the six skills
 ```
 
 ## Good to know

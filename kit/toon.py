@@ -438,10 +438,11 @@ def _pop(h, t, s=1.):
     for q, k in ((0, .7), (.08, 1.08), (.15, 1)): key(h, 'scale', t + q, (s * k,) * 3)
 
 
-def caption(t0, t1, body, hot='', color=YELLOW, y=-.70, size=.10):
+def caption(t0, t1, body, hot='', color=YELLOW, y=None, size=.10):
     """ALL CAPS words on screen; words in `hot` get the colour. Two to four words at a time read best."""
+    y = (-.42 if S['tall'] else -.70) if y is None else y
     body = body.upper(); hot = {w.strip('.,!?') for w in hot.upper().split()}; e = _hud('caption', 0, y, 1, .5); words = body.split(); W = [_width(w) for w in words]; gap = .30; full = sum(W) + gap * (len(W) - 1)
-    room = S['size'][0] / S['size'][1] * .86; s = min(size * (1.25 if S['tall'] else 1), room / full); x = -full / 2; g = bpy.data.objects.new('caption_words', None); bpy.context.scene.collection.objects.link(g); g.parent = e
+    room = S['size'][0] / S['size'][1] * (.74 if S['tall'] else .86); s = min(size * (1.25 if S['tall'] else 1), room / full); x = -full / 2; g = bpy.data.objects.new('caption_words', None); bpy.context.scene.collection.objects.link(g); g.parent = e
     for w, k in zip(words, W): text(w, color if w.strip('.,!?') in hot else WHITE, 'cap', parent=g, at=(x + k / 2, 0, 0)); x += k + gap
     _pop(g, t0, s); _span(e, t0, t1); return e
 
@@ -453,7 +454,7 @@ def captions(words, hot='', per=3, **k):
         n = i + 1
         while n < len(words) and n - i < per and words[n - 1][0][-1] not in '.!?,:': n += 1
         if n == len(words) - 1 and words[n - 1][0][-1] not in '.!?,:': n += 1                   # no lonely last word
-        caption(words[i][1], words[n][1] if n < len(words) else words[n - 1][2] + .35, ' '.join(w[0] for w in words[i:n]), hot, **k); i = n
+        caption(words[i][1], words[n][1] if n < len(words) else min([words[n - 1][2] + .35] + [l['start'] for l in EP['timing'].values() if l['start'] >= words[n - 1][2] - .01]), ' '.join(w[0] for w in words[i:n]), hot, **k); i = n
 
 
 # ───────── effects

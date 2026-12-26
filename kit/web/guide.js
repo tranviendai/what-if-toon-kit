@@ -2,7 +2,7 @@
 import { say } from './text.js';
 const $$ = s => [...document.querySelectorAll(s)], keep = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const film = keep('film') || [], cast = (film.length ? film : ['hero', 'bedroom', 'ghost']).map(x => x.replaceAll('_', ' '));
-const ask = () => { document.getElementById('ask').textContent = say('ask').replace('{cast}', cast.join(', ')); }; ask(); addEventListener('words', ask);
+const ask = () => { for (const e of $$('.ask')) e.textContent = say('ask').replace('{cast}', cast.join(', ')); }; ask(); addEventListener('words', ask);
 
 function choose(what, names, start) {
   const set = (name, save) => {

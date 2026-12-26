@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 kit/make.py check)", "Bash(python3 kit/make.py new *)", "Bash(python3 kit/make.py voice *)", "Bash(python3 kit/make.py preview *)", "Bash(python3 kit/make.py render *)", "Bash(python3 kit/make.py look *)", "Bash(python3 kit/make.py join *)", "Bash(python3 kit/make.py index)", "Bash(python3 kit/make.py scan)",
+      "Bash(python kit/make.py check)", "Bash(python kit/make.py new *)", "Bash(python kit/make.py voice *)", "Bash(python kit/make.py preview *)", "Bash(python kit/make.py render *)", "Bash(python kit/make.py look *)", "Bash(python kit/make.py join *)", "Bash(python kit/make.py index)", "Bash(python kit/make.py scan)",
+      "Edit(/videos/**)"
+    ],
+    "ask": ["Bash(python3 kit/make.py voice * --yes*)", "Bash(python kit/make.py voice * --yes*)", "PowerShell(python kit/make.py voice * --yes*)"],
+    "deny": ["Read(./.env)", "Edit(./.env)"]
+  }
+}

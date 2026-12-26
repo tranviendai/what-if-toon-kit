@@ -8,9 +8,9 @@ Use the style the user names. If they name none, take the best fit and say which
 |---|---|---|---|
 | **Deep Dive 3D** | "What happens if...", science, the human body | Soft studio light, dark or deep blue background with depth, objects clearly apart | `sky('studio')` or `sky('deep')`, one large model, slow orbit |
 | **Night File 3D** | Mystery, true crime, strange events | Dark, high contrast, a spotlight on the subject | `sky('night')`, blue `tint`, close shots, few props |
-| **Inside Out** | How something works inside, anatomy | Flat cutaway like an X-ray, clear outlines, contrasting layers | flat shapes from `block` and `tube`, camera straight from the front |
+| **Inside Out** | How something works inside, anatomy | Flat cutaway like an X-ray, clear outlines, contrasting layers | flat layers one in front of the other, camera straight from the front: `videos/inside-volcano` |
 | **Stick Story** | Survival, "What would you do...", everyday comedy | Simple character with strong expressions, quiet background, action first | `hero` and one place |
-| **Paper Atlas** | History, geography, world events | Layered cut paper, soft shadows, maps and travel lines | `sky('paper')`, thin blocks in layers, `arrow` |
+| **Paper Atlas** | History, geography, world events | Layered cut paper, soft shadows, maps and travel lines | `sky('paper')`, thin blocks in layers, `arrow`: `videos/paper-map` |
 
 Keep one style for the whole video.
 
@@ -31,10 +31,10 @@ Keep one style for the whole video.
 
 ## 4. Captions
 
-- In the centre or a little below it, clear of the buttons that apps draw over the picture.
+- In the lower third, clear of the subject. In a tall film they move up by themselves: apps draw their buttons over the lowest fifth and the right edge.
 - ALL CAPS, heavy letters without serifs, dark edge.
 - Two to four words at a time, in time with the voice.
-- Colour only the key word: yellow as the normal choice, bright blue for facts, red for danger.
+- Colour only the key word: yellow as the normal choice, bright blue for facts, red for danger (not in front of fire or lava, yellow is easier to read there).
 - Never hide a face or the thing the line is about.
 
 ## 5. Sound

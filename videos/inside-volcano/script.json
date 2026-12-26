@@ -1,0 +1,19 @@
+{
+  "title": "What is inside a volcano?",
+  "style": "Inside Out",
+  "size": [1920, 1080],
+  "length": 29.0,
+  "music": "sneaky",
+  "voice_id": "",
+  "voice_model": "eleven_flash_v2_5",
+  "lines": [
+    {"id": "a1", "at": 0.2, "text": "This mountain needs to burp."},
+    {"id": "a2", "at": 3.0, "text": "Cut it open. Deep below: melted rock."},
+    {"id": "a3", "at": 6.6, "text": "That is magma. It can top 2,000 degrees."},
+    {"id": "a4", "at": 10.2, "text": "It is lighter than solid rock, so it rises."},
+    {"id": "a5", "at": 13.4, "text": "Near the top, gas bubbles grow. Like shaken soda."},
+    {"id": "a6", "at": 17.2, "text": "But the pipe is plugged. Pressure builds..."},
+    {"id": "a7", "at": 20.8, "text": "BOOM! Now it is called lava."},
+    {"id": "a8", "at": 24.0, "text": "Lava and ash add a new layer. Marshmallow? Well done."}
+  ]
+}

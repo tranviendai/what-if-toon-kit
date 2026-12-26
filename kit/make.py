@@ -2,12 +2,15 @@
 """What If Toon Kit. Needs FFmpeg, and Blender 5 or a Chrome / Edge browser (one of the two is enough).
     python3 kit/make.py check                     what is installed, and which way you can work
     python3 kit/make.py new "My video title"      a new folder in videos/ with a script and scenes to change
+                                                  --from=campfire copies another example, --tall makes it 1080x1920 for phones
     python3 kit/make.py voice SLUG [--draft | --eleven [--yes]]
     python3 kit/make.py preview SLUG [1.5,2,3.2]  one sheet of pictures, fast: always look at it before you render
     python3 kit/make.py render SLUG [--fast]      videos/SLUG/out/final.mp4 (stop and start again whenever you like)
+    python3 kit/make.py look SLUG                 after the render: one sheet of pictures from the film, and what a viewer would notice
+    python3 kit/make.py take SLUG                 for the Claude chat: script.json and scene.js from Downloads -> videos/SLUG, then the preview (--paste: from the clipboard)
     python3 kit/make.py join NAME PART PART ...   finished videos -> one long film in films/ (--fade=0.4 for soft joins)
     python3 kit/make.py models                    every model in 3D, and the step-by-step guide, in your browser
-    python3 kit/make.py pack                      drop-into-claude.txt: the whole kit in one file, for the free Claude chat
+    python3 kit/make.py pack                      free-chat/: the kit as files for the free Claude chat (and all of it in drop-into-claude.txt)
     python3 kit/make.py model FILE.py             run a model script in Blender, save the model, make its picture
     python3 kit/make.py index                     rewrite MODELS.md and models/index.json
     python3 kit/make.py scan                      look for keys and private data before you share the folder
@@ -19,6 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]; KIT = ROOT / 'kit'
 sys.path.insert(0, str(KIT)); sys.dont_write_bytecode = True
+
+
+EXAMPLES = ('robot-coffee', 'campfire', 'inside-volcano', 'paper-map')
 
 
 def find_blender():
@@ -67,15 +73,67 @@ def check(*_):
     say(good_b, 'Blender', v if good_b else (f'{v} is too old, you need 5.0 or newer: ' if b else 'not found: ') + 'https://www.blender.org/download/'); say(bool(w), 'Browser', Path(w).stem if w else 'no Chrome or Edge found: https://www.google.com/chrome/')
     say(True, 'Models', f"{len(json.loads((ROOT / 'models/index.json').read_text()))} ready to use")
     import voice; say(bool(voice.api_key()), 'ElevenLabs', 'key found (not shown)' if voice.api_key() else 'no key. Optional: your own recordings work too')
-    ok = bool(f) and (good_b or bool(w)); print('\nYou can work with ' + ' and '.join([x for x, y in (('Blender (scene.py)', good_b), ('the browser (scene.js, add --web)', w)) if y]) + '.\nTry: python3 kit/make.py render robot-coffee' + ('' if good_b else ' --web') if ok else '\nInstall what is missing, then run this again.'); sys.exit(not ok)
+    ok = bool(f) and (good_b or bool(w)); py = 'python' if os.name == 'nt' else 'python3'
+    if ok:
+        print('\nYou can work with ' + ' and '.join([x for x, y in (('Blender (scene.py)', good_b), ('the browser (scene.js, add --web)', w)) if y]) + f'.\nTry: {py} kit/make.py render robot-coffee --web')
+        sys.exit(0)
+    want = [x for x, y in (('ffmpeg', f), ('chrome', w or good_b)) if not y]; print('\nStill missing: ' + ' and '.join(want) + '.')
+    if sys.platform == 'darwin':
+        if not shutil.which('brew'): print('First install Homebrew: open https://brew.sh and paste its one line into Terminal.')
+        print('Type this:  ' + ' && '.join({'ffmpeg': 'brew install ffmpeg', 'chrome': 'brew install --cask google-chrome'}[x] for x in want))
+    elif os.name == 'nt': print('Type this:  winget install ' + ' '.join({'ffmpeg': 'Gyan.FFmpeg', 'chrome': 'Google.Chrome'}[x] for x in want) + '\nThen close this window and open a new one, so Windows finds it.')
+    else: print('Type this:  sudo apt install ' + ' '.join({'ffmpeg': 'ffmpeg', 'chrome': 'chromium'}[x] for x in want))
+    print(f'Then again:  {py} kit/make.py check'); sys.exit(1)
 
 
-def new(title='My video', *_):
-    slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:50] or 'my-video'; d = ROOT / 'videos' / slug
+def slug_of(title): return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:50].strip('-') or 'my-video'
+
+
+def new(*a):
+    title = next((x for x in a if not x.startswith('--')), 'My video'); src = folder(next((x.split('=', 1)[1] for x in a if x.startswith('--from=')), 'robot-coffee')); slug = slug_of(title); d = ROOT / 'videos' / slug
     if d.exists(): raise SystemExit(f'videos/{slug} is already there.')
-    (d / 'voice').mkdir(parents=True); ep = json.loads((ROOT / 'videos/robot-coffee/script.json').read_text()); ep['title'] = title
-    (d / 'script.json').write_text(json.dumps(ep, indent=2, ensure_ascii=False) + '\n'); [shutil.copy(ROOT / 'videos/robot-coffee' / x, d / x) for x in ('scene.py', 'scene.js')]
-    print(f'videos/{slug}/\n  script.json   the lines, the length, the voice\n  scene.py      the pictures (Blender way)\n  scene.js      the pictures (browser way); you only need one of the two\n  voice/        your recordings go here\nNow change the files, or ask your AI to do it.')
+    (d / 'voice').mkdir(parents=True); ep = json.loads((src / 'script.json').read_text()); ep['title'] = title
+    if '--tall' in a: ep['size'] = [1080, 1920]
+    (d / 'script.json').write_text(json.dumps(ep, indent=2, ensure_ascii=False) + '\n'); names = [x for x in ('scene.py', 'scene.js') if (src / x).exists()]; [shutil.copy(src / x, d / x) for x in names]; [shutil.copy(x, d / x.name) for x in src.glob('*.js') if x.name != 'scene.js']
+    about = {'scene.py': 'the pictures (Blender way)', 'scene.js': 'the pictures (browser way)'}
+    print(f'videos/{slug}/   a copy of {src.name} to change\n  script.json   the lines, the length, the voice\n' + ''.join(f'  {x:<14}{about[x]}\n' for x in names) + '  voice/        your recordings go here\n' + ('You only need one of the two scene files.\n' if len(names) > 1 else '') + 'Now change the files, or ask your AI to do it.')
+
+
+def take(slug, *a):
+    """The Claude chat hands over two files. This puts them where they belong and shows the pictures: one command instead of five steps."""
+    slug = slug_of(slug); d = ROOT / 'videos' / slug; box = Path(next((x.split('=', 1)[1] for x in a if x.startswith('--from=')), Path.home() / 'Downloads')).expanduser(); got = []
+    if slug in EXAMPLES: raise SystemExit(f'{slug} is an example of the kit. Pick another name for your film.')
+    for name in ('script.json', 'scene.js'):                                   # a browser calls the second download "scene (1).js"
+        stem, end = name.split('.'); fit = [p for p in box.glob(f'{stem}*.{end}') if re.fullmatch(rf'{stem}[ _-]?(\(?\d+\)?)?\.{end}', p.name)]; p = max(fit, key=lambda p: p.stat().st_mtime, default=None)
+        if p and (not (d / name).exists() or p.stat().st_mtime > (d / name).stat().st_mtime): got.append((p, name))
+    if '--paste' in a:                                                         # the user clicked Copy on a code block: is it the script or the scene?
+        cmd = ['powershell', '-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw'] if os.name == 'nt' else ['pbpaste'] if sys.platform == 'darwin' else ['xclip', '-o', '-selection', 'clipboard']
+        t = re.sub(r'\A\s*```\w*\n|\n```\s*\Z', '', subprocess.run(cmd, capture_output=True, encoding='utf-8').stdout or ''); name = 'scene.js' if 'export default' in t else 'script.json' if '"lines"' in t else None
+        if not name: raise SystemExit('The clipboard holds no script and no scene. Click Copy on one of the two blocks in the chat, then run this line again.')
+        import tempfile; p = Path(tempfile.mkdtemp(prefix='toon-kit-')) / name; p.write_text(t, encoding='utf-8'); got = [(p, name)]
+    if not got and not (d / 'scene.js').exists(): raise SystemExit(f'No script.json or scene.js in {box.name}. Download both files from the chat first, then run this line again.\nThe chat shows code instead of files? Click Copy on each block and run, once per block:  python3 kit/make.py take {slug} --paste')
+    for p, name in got:
+        body = p.read_text(encoding='utf-8')
+        if name == 'script.json':
+            try: ep = json.loads(body); assert ep['lines'] and ep['length'] and ep['size']
+            except Exception as e: raise SystemExit(f'{p.name} is not a complete script ({type(e).__name__}: {e}). Paste this line into the chat and ask for the whole file again.')
+        elif 'export default' not in body: raise SystemExit(f'{p.name} is not a complete scene: "export default" is missing. Ask the chat for the whole file again.')
+    (d / 'voice').mkdir(parents=True, exist_ok=True)
+    if (d / 'out').exists() and got: (d / 'out/before').mkdir(exist_ok=True); [shutil.copy2(d / n, d / 'out/before' / n) for _, n in got if (d / n).exists()]       # the last version, in case the new one is worse
+    for p, name in got: shutil.copyfile(p, d / name); print(f'  {p.name} -> videos/{slug}/{name}')
+    if not got: print('  Nothing newer in Downloads, so this shows the film as it is.')
+    if not (d / 'script.json').exists() or not (d / 'scene.js').exists(): raise SystemExit('Good. Now copy the other block and run the same line again.' if '--paste' in a else 'One of the two files is still missing. The film needs script.json and scene.js.')
+    real = [x for x in (d / 'voice').glob('*.*') if x.suffix.lower() in ('.wav', '.mp3', '.m4a', '.flac', '.ogg')]
+    if any(n == 'script.json' for _, n in got) or not (d / 'voice/timing.json').exists(): voice_(slug, *([] if real else ['--draft']))
+    preview(slug, '--web'); show_file(d / 'out/preview.jpg'); py = 'python' if os.name == 'nt' else 'python3'
+    print(f'\nDrop that picture into the chat and say what you want to change.\nHappy with it?  {py} kit/make.py render {slug} --web')
+
+
+def show_file(p):
+    """Open a picture with the program the computer uses for it. Not when an AI or a test runs this."""
+    if not sys.stdout.isatty(): return
+    if os.name == 'nt': os.startfile(p)
+    else: subprocess.run(['open' if sys.platform == 'darwin' else 'xdg-open', str(p)], capture_output=True)
 
 
 def voice_(slug, *a):
@@ -162,6 +220,26 @@ def film(slug, frames, out, t0):
     d = ROOT / 'videos' / slug; print('  sound ...'); mix(slug)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(frames / '%05d.jpg'), '-i', str(d / 'out/mix.wav'), '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(out)], check=True)
     print(f'Done in {(time.time() - t0) / 60:.1f} min: {out.relative_to(ROOT)}  ({out.stat().st_size / 1e6:.1f} MB)'); thanks()
+
+
+def look(slug, *_):
+    """What a viewer would notice: a sheet of pictures from the finished film, how long nothing moves, black pictures, loudness, lines without a voice"""
+    d = folder(slug); f = d / 'out/final.mp4'; bad = []
+    if not f.exists(): raise SystemExit(f'videos/{slug} is not rendered yet: python3 kit/make.py render {slug}')
+    if max((d / x).stat().st_mtime for x in ('script.json', 'scene.js', 'scene.py', 'voice/timing.json') if (d / x).exists()) > f.stat().st_mtime: bad.append('The scene, the script or the voice is newer than the film: render again.')
+    I = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,width,height:format=duration', '-of', 'json', str(f)], capture_output=True, text=True, check=True).stdout); L = float(I['format']['duration']); V = next(x for x in I['streams'] if x['codec_type'] == 'video')
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(f), '-vf', 'scale=480:-2,freezedetect=n=0.0008:d=1.5,blackdetect=d=0.2:pix_th=0.06', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stderr
+    at = [float(x) for x in re.findall(r'freeze_start: ([\d.]+)', r)]; dur = [float(x) for x in re.findall(r'freeze_duration: ([\d.]+)', r)]
+    bad += [f'Nothing moves from {t:.1f} s for {n:.1f} s.' for t, n in zip(at, dur + [L - at[-1]] if len(dur) < len(at) else dur)]
+    bad += [f'Black picture from {float(t):.1f} s for {float(n):.1f} s.' for t, n in re.findall(r'black_start:([\d.]+).*?black_duration:([\d.]+)', r)]
+    lufs = re.findall(r'I:\s+(-?[\d.]+) LUFS', r); ep = json.loads((d / 'script.json').read_text()); T_ = json.loads((d / 'voice/timing.json').read_text()); mute = [l['id'] for l in T_ if not (d / 'out/voice' / f"{l['id']}.wav").exists()]
+    if mute: bad.append('No voice yet, the timing is a guess.' if len(mute) == len(T_) else 'No voice for: ' + ', '.join(mute))
+    if T_ and max(l['end'] for l in T_) > L: bad.append('The last word is cut off: make "length" in script.json longer.')
+    if T_ and L - max(l['end'] for l in T_) > 5: bad.append(f"The film runs on for {L - max(l['end'] for l in T_):.1f} s after the last word.")
+    n = min(24, max(8, round(L / 1.5))); c = min(6 if V['width'] < V['height'] else 4, n); w = 270 if V['width'] < V['height'] else 480
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-vf', f'fps={n / L:.5f}:start_time=0,scale={w}:-2,tile={c}x{-(-n // c)}:padding=6', '-frames:v', '1', str(d / 'out/look.jpg')], check=True)
+    print(f"videos/{slug}/out/final.mp4   {L:.1f} s   {V['width']} x {V['height']}   {f.stat().st_size / 1e6:.0f} MB   loudness {lufs[-1] if lufs else '?'} LUFS\nvideos/{slug}/out/look.jpg    {n} pictures, one every {L / n:.1f} s")
+    print('\n'.join('  !  ' + x for x in bad) if bad else '  OK  no still or black pictures, every line has a voice'); print('Now look at the sheet and listen to the film: a program does not hear a wrong word or see a hand inside a cup.')
 
 
 def join(name='', *a):
@@ -269,43 +347,32 @@ def index(*_):
 
 
 def pack(*_):
-    """One text file with everything a chat needs to write a film for this kit. For people who use the free Claude chat: it cannot open a folder."""
-    rd = lambda f: (ROOT / f).read_text().strip(); L = json.loads((ROOT / 'models/index.json').read_text())
+    """What a chat needs to write a film for this kit, as files in free-chat/ and as one piece in drop-into-claude.txt. For the free Claude chat: it cannot open a folder."""
+    rd = lambda f: (ROOT / f).read_text(encoding='utf-8').strip(); L = json.loads((ROOT / 'models/index.json').read_text())
     size = lambda m: ' x '.join(f'{v:g}' for v in m.get('size', [])); low = lambda m: f", low {m['low']:g}" if abs(m.get('low', 0)) > .02 else ''
     row = lambda m: f"{m['id']}: {size(m)}{low(m)}" + (f". Parts: {', '.join(m['parts'][:12])}" if m.get('parts') else '')
-    body = lambda f: re.sub(r'\A---.*?---\s*', '', rd(f), flags=re.S)
-    out = [f"""WHAT IF TOON KIT, everything a chat needs, in one file.
-Made by: python3 kit/make.py pack. Do not edit it by hand.
-
-HOW TO WORK WITH THIS FILE (for the AI)
-
-You are in a chat. You cannot open the kit's folder or run its commands. The user has the folder on their computer and saves what you write.
-
-1. The user describes an idea or a change in plain words. If they only send this file, ask for their idea in one short question.
-2. Always use the browser way: scene.js. Never scene.py.
-3. Answer with two complete files, each in its own block or as a file to download: script.json and scene.js. Never send only the changed lines.
-4. Use only models from the list below, or build simple shapes the way the example does. Never invent a model id, a pose, a face or a sound.
-5. Then tell the user these three steps, with the real title and folder name filled in (on Windows the command starts with python):
-   python3 kit/make.py new "TITLE"        makes the folder videos/NAME
-   save the two files into videos/NAME, over the ones that are there
-   python3 kit/make.py preview NAME --web    makes videos/NAME/out/preview.jpg
-   If you changed the lines of an older film: python3 kit/make.py voice NAME --draft first, for new timing.
-6. Ask the user to drop preview.jpg or the error text into the chat. Look, fix, and send the complete files again. When it looks right:
-   python3 kit/make.py render NAME --web    makes videos/NAME/out/final.mp4
-7. A wish such as "make the hoodie red" or "make the donut giant" is a change in scene.js: color, size, pose, face, camera or light.
-8. Where a text below tells you to run a command or look at a picture, ask the user to do it. Never ask for an API key.""",
-           '=' * 20 + ' THE RULES\n\n' + rd('AGENTS.md'), '=' * 20 + ' SUPPORT\n\n' + rd('SUPPORT.md'), '=' * 20 + ' STYLE\n\n' + rd('rules/STYLE.md'), '=' * 20 + ' HOW TO MAKE A VIDEO\n\n' + body('.claude/skills/make-video/SKILL.md'),
-           '=' * 20 + f' THE {len(L)} MODELS\n\nid: width x depth x height in metres. Low is the lowest point: lift the model by that much to stand it on the floor.\n\n' + rd('MODELS.md').split('\n\n')[2]]
-    out += [k.upper() + '\n' + '\n'.join(row(m) for m in L if m['kind'] == k) for k in ('characters', 'environments', 'props')]
-    out += ['=' * 20 + f' EXAMPLE: videos/{f}\n\n' + rd(f'videos/{f}') for f in ('robot-coffee/script.json', 'robot-coffee/scene.js', 'campfire/script.json', 'campfire/scene.js')]
+    body = lambda f: re.sub(r'\[([^\]]+)\]\((?!http)[^)]*\)', r'\1', re.sub(r'\A---.*?---\s*', '', rd(f), flags=re.S)); less = lambda t: re.sub(r'(?m)^#', '##', t)      # a link into the folder means nothing in a chat
     js, note = [], ''
     for x in rd('kit/web/toon.js').splitlines():
         if x.startswith(('//', '/**')): note = x if 'export' not in x else ''; continue
         q = re.match(r'export (?:async )?(?:function|const) (\w+)(?: = )?(\(.*?\))(?= (?:\{|=>))', x)
         if q and q[1] not in ('load', 'finish', 'render', 'viewer', 'toon', 'flat', 'now'): js.append((note + '\n' if note else '') + q[1] + q[2])
         note = ''
-    out.insert(-4, '=' * 20 + ' FUNCTIONS FOR scene.js, with their options\n\n' + '\n'.join(js))
-    p = ROOT / 'drop-into-claude.txt'; p.write_text('\n\n'.join(out) + '\n'); print(f'{p.name}: {len(L)} models, {p.stat().st_size // 1024} KB. Drop it into a new chat and type your idea.')
+    def example(slug, about): return f'# Example: {slug}\n\n{about} Learn the pattern, do not copy the story.\n\n## script.json\n\n```json\n' + rd(f'videos/{slug}/script.json') + '\n```\n\n## scene.js\n\n```js\n' + rd(f'videos/{slug}/scene.js') + '\n```' + ''.join(f'\n\n## {x.name} (imported by scene.js)\n\n```js\n{x.read_text(encoding="utf-8").strip()}\n```' for x in sorted((ROOT / 'videos' / slug).glob('*.js')) if x.name != 'scene.js')
+    F = {'START': body('rules/chat/START.md') + '\n\n' + less(re.sub(r'## Read first.*?(?=## Always)', '', body('AGENTS.md'), flags=re.S)) + '\n\n' + less(body('SUPPORT.md')),
+         'STYLE': body('rules/STYLE.md'),
+         'MAKE-A-VIDEO': body('.claude/skills/make-video/SKILL.md') + '\n\n' + less(body('.claude/skills/plan-video/SKILL.md')),
+         'MODELS': f'# The {len(L)} models\n\nid: width x depth x height in metres. Low is the lowest point: lift the model by that much to stand it on the floor.\n\n' + rd('MODELS.md').split('\n\n')[2] + ''.join(f'\n\n## {k.capitalize()}\n\n' + '\n'.join(row(m) for m in L if m['kind'] == k) for k in ('characters', 'environments', 'props')),
+         'FUNCTIONS': '# Functions for scene.js, with their options\n\n```js\n' + '\n'.join(js) + '\n```',
+         'EXAMPLE-STORY': example('robot-coffee', 'A short funny story with two characters. It uses almost everything.'),
+         'EXAMPLE-LIGHT': example('campfire', 'Real shadows, lamps, people and hands that touch things.'),
+         'EXAMPLE-EXPLAINER': example('inside-volcano', 'A cutaway that explains how something works.'),
+         'EXAMPLE-PHONE': example('paper-map', 'A tall film for phones, with a paper map and a line that draws itself.'),
+         'PROBLEMS': body('rules/chat/PROBLEMS.md')}
+    d = ROOT / 'free-chat'; d.mkdir(exist_ok=True); [x.unlink() for x in d.glob('*.md')]; (d / 'HOW-TO-USE.md').write_text(rd('rules/chat/HOW-TO-USE.md') + '\n', encoding='utf-8')
+    for i, (k, t) in enumerate(F.items(), 1): (d / f'{i}-{k}.md').write_text(t + '\n', encoding='utf-8')
+    p = ROOT / 'drop-into-claude.txt'; p.write_text('WHAT IF TOON KIT, everything a chat needs, in one file.\nMade by: python3 kit/make.py pack. Do not edit it by hand.\n\n' + '\n\n'.join('=' * 20 + f' {k}\n\n{t}' for k, t in list(F.items())[:7]) + '\n', encoding='utf-8')
+    print(f'free-chat/: {len(F)} files, {sum(x.stat().st_size for x in d.glob("[0-9]*.md")) // 1024} KB. {p.name}: {p.stat().st_size // 1024} KB, the first seven in one piece.')
 
 
 def old_names():
@@ -337,8 +404,8 @@ def scan(*_):
 
 
 if __name__ == '__main__':
-    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join, models=models, pack=pack)
+    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join, models=models, pack=pack, look=look, take=take)
     if len(sys.argv) < 2 or sys.argv[1] not in C: print(__doc__); sys.exit(1)
-    if len(sys.argv) < 3 and sys.argv[1] in ('voice', 'preview', 'open', 'render', 'model', 'web'): raise SystemExit(f'Which one? python3 kit/make.py {sys.argv[1]} NAME')
+    if len(sys.argv) < 3 and sys.argv[1] in ('voice', 'preview', 'open', 'render', 'model', 'web', 'look', 'take'): raise SystemExit(f'Which one? python3 kit/make.py {sys.argv[1]} NAME')
     try: C[sys.argv[1]](*sys.argv[2:])
     except subprocess.CalledProcessError as e: raise SystemExit(f'{e.cmd[0]} stopped with an error.')
