@@ -1,10 +1,10 @@
 # Models
 
-192 models, all built with code for this kit. Use one with `use('id')`. Size is width x depth x height in metres. Low is the lowest point: a model with low -0.3 has its centre above that, so lift it by 0.3 to stand on the floor.
+197 models, all built with code for this kit. Use one with `use('id')`. Size is width x depth x height in metres. Low is the lowest point: a model with low -0.3 has its centre above that, so lift it by 0.3 to stand on the floor.
 
-`hero` and `robot` have a skeleton. Poses: `idle`, `walk`, `wave`, `think`, `sit`, `hug`, `hold_cup`, `grab`, `drink`, `carry`, `cheer`, `sit_cheer`, `point`, `crouch`, `land`. Faces: `neutral`, `smirk`, `happy`, `surprised`, `sad`, `sleepy`, `blink`, and `talk()` moves the mouth. In the browser way the people (`boss`, `doug`, `friend_beanie`, `friend_red`, `girl`, `kofi`, `lin`, `maya`, `mom`, `omar`, `raj`, `rosa`, `tess`) can do all of this too. The other characters are figures: move, turn, hop and squash them.
+`hero`, `hoodie_kid` and `robot` have a skeleton. Poses: `idle`, `walk`, `wave`, `think`, `sit`, `hug`, `hold_cup`, `grab`, `drink`, `carry`, `cheer`, `sit_cheer`, `point`, `crouch`, `land`. Faces: `neutral`, `smirk`, `happy`, `surprised`, `sad`, `sleepy`, `blink`, and `talk()` moves the mouth. In the browser way the people (`boss`, `doug`, `friend_beanie`, `friend_red`, `girl`, `kofi`, `lin`, `maya`, `mom`, `omar`, `raj`, `rosa`, `tess`) can do all of this too. The other characters are figures: move, turn, hop and squash them.
 
-## Characters (25)
+## Characters (26)
 
 | | id | size | low | moving parts |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | <img src="models/previews/friend_red.jpg" width="96"> | `friend_red` | 0.83 x 0.77 x 1.8 |  |  |
 | <img src="models/previews/girl.jpg" width="96"> | `girl` | 0.84 x 0.79 x 1.72 |  |  |
 | <img src="models/previews/hero.jpg" width="96"> | `hero` | 0.84 x 0.76 x 1.7 |  |  |
+| <img src="models/previews/hoodie_kid.jpg" width="96"> | `hoodie_kid` | 0.84 x 0.79 x 1.7 |  |  |
 | <img src="models/previews/kinesin.jpg" width="96"> | `kinesin` | 11.66 x 9.6 x 21.41 |  | kinesin_00, kinesin_01, kinesin_02, kinesin_03, kinesin_04, kinesin_05 |
 | <img src="models/previews/kofi.jpg" width="96"> | `kofi` | 0.83 x 0.75 x 1.74 |  |  |
 | <img src="models/previews/lin.jpg" width="96"> | `lin` | 0.83 x 0.83 x 1.72 |  |  |
@@ -64,7 +65,7 @@
 | <img src="models/previews/town_street.jpg" width="96"> | `town_street` | 60.41 x 20.16 x 5.81 | -0.13 |  |
 | <img src="models/previews/void.jpg" width="96"> | `void` | 13.44 x 9.81 x 6.67 | -0.94 | anchor_center, void |
 
-## Props (142)
+## Props (146)
 
 | | id | size | low | moving parts |
 |---|---|---|---|---|
@@ -73,6 +74,7 @@
 | <img src="models/previews/apron.jpg" width="96"> | `apron` | 0.47 x 0.07 x 0.34 | -0.32 |  |
 | <img src="models/previews/armchair.jpg" width="96"> | `armchair` | 1.33 x 1.04 x 1.12 | 0.08 |  |
 | <img src="models/previews/asteroid_rock.jpg" width="96"> | `asteroid_rock` | 2.01 x 2.06 x 1.87 | -0.87 |  |
+| <img src="models/previews/autumn_leaves.jpg" width="96"> | `autumn_leaves` | 2.51 x 1.9 x 0.11 |  |  |
 | <img src="models/previews/bacterium_cell.jpg" width="96"> | `bacterium_cell` | 7.3 x 3.12 x 3.12 | -1.56 |  |
 | <img src="models/previews/bagel_cart.jpg" width="96"> | `bagel_cart` | 1.66 x 0.9 x 1.94 |  |  |
 | <img src="models/previews/balloon.jpg" width="96"> | `balloon` | 0.3 x 0.3 x 1.09 | -0.91 |  |
@@ -178,6 +180,7 @@
 | <img src="models/previews/reset_button.jpg" width="96"> | `reset_button` | 0.45 x 0.45 x 1 |  | reset_button_00, reset_button_01 |
 | <img src="models/previews/robot_arm.jpg" width="96"> | `robot_arm` | 1.19 x 0.95 x 1.38 |  |  |
 | <img src="models/previews/robotaxi.jpg" width="96"> | `robotaxi` | 1.8 x 3.23 x 1.84 |  |  |
+| <img src="models/previews/rope.jpg" width="96"> | `rope` | 0.09 x 0.09 x 2.01 |  |  |
 | <img src="models/previews/rule_board.jpg" width="96"> | `rule_board` | 1.21 x 0.1 x 0.57 | -0.31 |  |
 | <img src="models/previews/saltbox.jpg" width="96"> | `saltbox` | 0.09 x 0.09 x 0.16 |  |  |
 | <img src="models/previews/scissors.jpg" width="96"> | `scissors` | 0.2 x 0.04 x 0.31 | -0.14 |  |
@@ -194,6 +197,7 @@
 | <img src="models/previews/star.jpg" width="96"> | `star` | 0.29 x 0.08 x 0.27 | -0.12 |  |
 | <img src="models/previews/startled_fish.jpg" width="96"> | `startled_fish` | 0.58 x 0.27 x 0.32 | -0.16 |  |
 | <img src="models/previews/steller_jay.jpg" width="96"> | `steller_jay` | 0.58 x 0.26 x 0.58 |  |  |
+| <img src="models/previews/stone_well.jpg" width="96"> | `stone_well` | 1.82 x 1.36 x 2.03 |  | rope |
 | <img src="models/previews/suitcase.jpg" width="96"> | `suitcase` | 0.85 x 0.38 x 1.41 |  | suitcase_00, suitcase_01 |
 | <img src="models/previews/surprised_brick.jpg" width="96"> | `surprised_brick` | 0.63 x 0.35 x 0.35 | -0.17 |  |
 | <img src="models/previews/swamp_soup.jpg" width="96"> | `swamp_soup` | 1.76 x 1.57 x 0.99 |  | swamp_soup_00, swamp_soup_01 |
@@ -209,4 +213,5 @@
 | <img src="models/previews/wall_mirror.jpg" width="96"> | `wall_mirror` | 0.88 x 0.11 x 1.52 | -0.76 | wall_mirror_00, wall_mirror_01 |
 | <img src="models/previews/wash_tub.jpg" width="96"> | `wash_tub` | 0.73 x 0.73 x 1.37 |  |  |
 | <img src="models/previews/wok_stove.jpg" width="96"> | `wok_stove` | 0.99 x 0.68 x 1.13 |  |  |
+| <img src="models/previews/wood_bucket.jpg" width="96"> | `wood_bucket` | 0.45 x 0.44 x 0.51 |  | handle, water |
 | <img src="models/previews/xray_panel.jpg" width="96"> | `xray_panel` | 0.79 x 0.11 x 0.67 | -0.33 |  |

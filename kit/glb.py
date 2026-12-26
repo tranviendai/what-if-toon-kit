@@ -103,7 +103,7 @@ def rigged(path, g, top, rig, fam):
             if not m or m.name.split('.')[0] == 'Ink' or not (mi == i).any(): continue
             p, T = mesh(g, me, mi == i, vi, nl, col, (0, 0, 0), (j4, q4), keys); d = dict(primitives=[p])
             if keys: d['weights'] = [0] * len(keys); d['extras'] = dict(targetNames=list(keys))
-            g.j['meshes'].append(d); g.node(top, name=m.name.split('.')[0], mesh=len(g.j['meshes']) - 1, skin=0, extras=dict(ink=round(w, 5)))
+            g.j['meshes'].append(d); g.node(top, name=m.name.split('.')[0], mesh=len(g.j['meshes']) - 1, skin=0, extras=dict(ink=round(w, 5), part=m.name.split('.')[0]))
     poses = {}; pb = rig.pose.bones; acts = rig.parent['actions'] if rig.parent else {}
     for name in toon.POSES:
         for mirror in (False, True):

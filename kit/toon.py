@@ -174,7 +174,7 @@ def use(model, at=(0, 0, 0), turn=0, size=1., name=None, shadow=None):
         if o.parent not in objs: o.parent = root
     root['model'] = model; root['kind'] = kind; root.location = at; root.rotation_euler[2] = math.radians(turn); root.scale = (size,) * 3
     for col in dst.collections: bpy.data.collections.remove(col)
-    if any(o.type == 'ARMATURE' for o in objs):                # hero and robot: poses and faces
+    if any(o.type == 'ARMATURE' for o in objs):                # hero, hoodie_kid, robot: poses and faces
         acts = {a.name.split('.')[0]: a.name for a in dst.actions if a}; root['actions'] = acts
         rig = rig_of(root); (rig.animation_data or rig.animation_data_create()).action = None; _apply_pose(rig, acts['idle']); face(root, 0, 'neutral')
     if shadow if shadow is not None else kind == 'characters': _blob(root)
@@ -483,6 +483,25 @@ def debris(t, at=(0, 0, 0), size=1., n=10, color='#6B7183'):
         key(o, 'rotation_euler', t, (0, 0, 0)); key(o, 'rotation_euler', t + T, (r.uniform(4, 9), r.uniform(4, 9), 0)); _span(o, t, t + T + .5)
 
 
+def rain(t0, t1, at=(0, 0, 0), size=(4.5, 3), n=130, height=5.2, color='#EAF5FF'):
+    """Rain on a field around `at`; size = half its width and half its depth. More n is heavier rain"""
+    m = flat(color, .8); r = random.Random(4); A = Vector(at)
+    for i in range(n):
+        o = tube(.011, .42, m, rot=(0, 2.6, 0), bevel=0, seg=8); o.name = 'rain'; p = A + Vector((r.uniform(-1, 1) * size[0], r.uniform(-1, 1) * size[1], height)); t = t0 - r.random() * .5
+        while t < t1: key(o, 'location', t, p); key(o, 'location', t + .46, (p.x - .25, p.y, A.z - .3)); t += .5      # .46 of .5 s: the end and the next start never share a frame
+        for c in curves(o):
+            for j, k in enumerate(c.keyframe_points): k.interpolation = 'CONSTANT' if j % 2 else 'LINEAR'
+        _span(o, t0, t1)
+
+
+def sweat(who, t, side=1, dur=1.2):
+    """A drop runs down the head of the hero, the robot or hoodie_kid. side: 1 = right in the picture, -1 = left"""
+    o = ball(.028, '#7FD8FF', scale=(1, 1, 1.5), line=.007, seg=16); o.name = 'sweat'; o.parent = who; p = Vector((.19 * side, -.27, 1.50)); s = Vector(o.scale)
+    key(o, 'location', t, p, 'LINEAR'); key(o, 'location', t + dur, p + Vector((.045 * side, -.04, -.14)))
+    for q, k in ((0, .2), (.12, 1), (dur - .12, 1), (dur, .2)): key(o, 'scale', t + q, s * k)
+    _span(o, t, t + dur)
+
+
 def shockwave(t, at=(0, 0, 0), size=3., dur=.55, color=WHITE, rings=2, facing=False):
     """Rings that run outwards: flat on the ground, or facing=True turned to the camera"""
     for i in range(rings):
@@ -604,13 +623,13 @@ def eyes(at=(0, -.5, .3), gap=.16, r=.05, look=(0, 0)):
 
 
 def save_model(root, kind='props', line=.008):
-    """Save what group() made into models/ so every later video can use() it"""
+    """Save what group() made into models/ so every later video can use() it. A changed hero keeps its poses"""
     c = bpy.data.collections.new(root['model']); keep = root.location.copy(); root.location = (0, 0, 0)
     for o in root.children_recursive:
         if o.type == 'MESH' and line and 'Ink' not in o.modifiers: outline(o, line)
         c.objects.link(o)
         if o.parent == root: o.parent = None
-    p = ROOT / 'models' / kind / (root['model'] + '.blend'); p.parent.mkdir(parents=True, exist_ok=True); bpy.data.libraries.write(str(p), {c}, compress=True, path_remap='NONE')
+    p = ROOT / 'models' / kind / (root['model'] + '.blend'); p.parent.mkdir(parents=True, exist_ok=True); bpy.data.libraries.write(str(p), {c, *(bpy.data.actions[a] for n, a in root.get('actions', {}).items() if n in POSES)}, compress=True, path_remap='NONE')
     for o in list(c.objects):
         if o.parent is None: o.parent = root
     bpy.data.collections.remove(c); root.location = keep; print('saved', p.relative_to(ROOT)); return p

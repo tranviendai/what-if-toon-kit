@@ -147,8 +147,8 @@ export const show = (o, t) => hide(o, t, false);
 export function idle(o, t0, t1, amount = .012) { const s = o.userData.size0 ??= o.scale.toArray(); let k = 0; for (let t = t0; t < t1; t += .9) key(o, 'scale', t, [s[0], s[1], s[2] * (1 + amount * (k++ % 2))]); key(o, 'scale', t1, s); }
 const span = (o, t0, t1) => S.tick.push(t => { o.visible = t >= t0 - 1e-4 && t < t1; });
 
-// ───────── hero, robot and the people
-const rigOf = o => { if (!o.userData.rig) throw Error(`${o.name} has no poses. hero, robot and the people in MODELS.md do.`); return o.userData.rig; };
+// ───────── hero, hoodie_kid, robot and the people
+const rigOf = o => { if (!o.userData.rig) throw Error(`${o.name} has no poses. hero, hoodie_kid, robot and the people in MODELS.md do.`); return o.userData.rig; };
 /** Take a pose at second t, moving from the last one during `blend` seconds. Poses are listed in MODELS.md */
 export function pose(o, t, name, blend = .22, mirror = false) { const r = rigOf(o), k = name + (mirror ? '~' : ''); if (!r.poses[k]) throw Error(`No pose "${name}". Poses: ` + Object.keys(r.poses).filter(x => !x.endsWith('~')).join(', ')); r.moves.push({ t, blend, pose: r.poses[k] }); r.moves.sort((a, b) => a.t - b.t); }
 /** Turn only the head, in degrees: side > 0 is its own left, up > 0 looks up. A later pose() resets it */

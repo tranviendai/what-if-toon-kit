@@ -87,7 +87,7 @@ The [make-video skill](.claude/skills/make-video/SKILL.md) explains how to plan 
 ```
 videos/     one folder per video: script.json, scene.py or scene.js, voice/, out/
 models/     the models, with small pictures
-examples/   a model made with code (the donut)
+examples/   models made with code: a donut, a well with a bucket, a new character from the hero
 kit/        the engine: make.py runs everything
 rules/      how a good video looks
 .claude/skills/   make-video, make-model, add-voice
@@ -96,7 +96,7 @@ rules/      how a good video looks
 ## Good to know
 
 - The kit draws the film. It cannot promise views.
-- `hero` and `robot` have poses and faces. The other characters are figures that move, turn, hop and squash.
+- `hero`, `hoodie_kid` and `robot` have poses and faces. The other characters are figures that move, turn, hop and squash.
 - The kit was tested on a Mac. Windows and Linux are supported in the code but not tested yet.
 
 ## Say thanks

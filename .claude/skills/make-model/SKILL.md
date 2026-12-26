@@ -26,6 +26,8 @@ Then run `python3 kit/make.py model examples/NAME.py`. It saves the model for bo
 - Shapes: `ball`, `block`, `tube` (a cone with `r2`), `ring`, `eyes`. `line` is the outline width in `save_model`: about .004 for small things, .008 for a chair, .012 for a house.
 - `kind`: `props`, `characters` or `environments`.
 - The kit joins loose shapes into one. To keep a part movable, give it its own name: `lid.name = 'lid'`. Then `part(o, 'lid')` finds it.
+- A new person with poses and faces: start from the hero, change colours and add clothes that follow a bone. [examples/hoodie_kid.py](../../../examples/hoodie_kid.py) shows how. Save it with `kind='characters'`.
+- [examples/well.py](../../../examples/well.py) shows hollow things, a rope, scattered leaves and parts that move.
 - You may use all of Blender's Python for special shapes. Give such a mesh `toon('#RRGGBB')` as its material.
 
 ## Browser way, without Blender

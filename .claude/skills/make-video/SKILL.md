@@ -35,11 +35,13 @@ Metres, Z is up, characters look towards -Y, so the camera usually stands at neg
 
 **When:** `T('a1', 'word')`, `T('a1')`, `end('a1')`, `words('a1')`
 **Move:** `move(o, t0, t1, to)`, `turn(o, t0, t1, degrees, axis)`, `hop`, `squash`, `pop_in`, `hide`, `show`, `idle`, `key` for anything else
-**Act (`hero`, `robot`):** `pose(o, t, 'think')`, `walk(o, t0, t1, to)`, `look(o, t, side, up)`, `face(o, t, 'happy')`, `blink`, `talk(o, words('a1'))`, `hold(prop, o, t0, t1)`
+**Act (`hero`, `hoodie_kid`, `robot`):** `pose(o, t, 'think')`, `walk(o, t0, t1, to)`, `look(o, t, side, up)`, `face(o, t, 'happy')`, `blink`, `talk(o, words('a1'))`, `hold(prop, o, t0, t1)`
 **Camera:** `shot(t0, t1, eye, look, ...)`, `shake(t)`
 **Effects:** `dust`, `debris`, `shockwave`, `speed_lines`, `flash`, `focus_ring`, `arrow`, `counter`, `gauge`, `sfx(t, 'whoosh')`
 **Words:** `captions(words('a1'), hot='key word')`, `text`
 **Mood:** `sky(name, t)`, `tint(color, t)` with day, dusk, night, studio, deep, paper
+
+**Only in the Blender way:** `rain(t0, t1, at, size=(4.5, 3))` for a field of rain (half width, half depth) and `sweat(who, t)` for a drop that runs down the head.
 
 **Only in the browser way** (example: `videos/campfire/scene.js`):
 

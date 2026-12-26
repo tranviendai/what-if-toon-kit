@@ -5,6 +5,7 @@
  {"id": "apron", "kind": "props", "size": [0.47, 0.07, 0.34], "parts": [], "low": -0.32},
  {"id": "armchair", "kind": "props", "size": [1.33, 1.04, 1.12], "parts": [], "low": 0.08},
  {"id": "asteroid_rock", "kind": "props", "size": [2.01, 2.06, 1.87], "parts": [], "low": -0.87},
+ {"id": "autumn_leaves", "kind": "props", "size": [2.51, 1.9, 0.11], "low": 0.0, "parts": []},
  {"id": "bacterium_cell", "kind": "props", "size": [7.3, 3.12, 3.12], "parts": [], "low": -1.56},
  {"id": "bagel_cart", "kind": "props", "size": [1.66, 0.9, 1.94], "parts": [], "low": 0.0},
  {"id": "balloon", "kind": "props", "size": [0.3, 0.3, 1.09], "parts": [], "low": -0.91},
@@ -82,6 +83,7 @@
  {"id": "heart", "kind": "props", "size": [0.3, 0.1, 0.27], "parts": [], "low": -0.16},
  {"id": "hero", "kind": "characters", "size": [0.84, 0.76, 1.7], "parts": [], "low": -0.02},
  {"id": "home", "kind": "environments", "size": [27.05, 25.2, 10.12], "parts": [], "low": -0.26},
+ {"id": "hoodie_kid", "kind": "characters", "size": [0.84, 0.79, 1.7], "low": -0.02, "parts": []},
  {"id": "hotel_box", "kind": "props", "size": [0.99, 0.84, 0.55], "parts": ["hotel_box_00", "hotel_box_02"], "low": -0.01},
  {"id": "house_front", "kind": "environments", "size": [25.2, 10.86, 5.34], "parts": [], "low": -0.08},
  {"id": "ice_chunk", "kind": "props", "size": [0.32, 0.26, 0.37], "parts": [], "low": -0.18},
@@ -153,6 +155,7 @@
  {"id": "robot_arm", "kind": "props", "size": [1.19, 0.95, 1.38], "parts": [], "low": -0.02},
  {"id": "robot_dog", "kind": "characters", "size": [0.54, 1.21, 0.94], "parts": [], "low": -0.01},
  {"id": "robotaxi", "kind": "props", "size": [1.8, 3.23, 1.84], "parts": [], "low": -0.01},
+ {"id": "rope", "kind": "props", "size": [0.09, 0.09, 2.01], "low": -0.01, "parts": []},
  {"id": "rosa", "kind": "characters", "size": [0.91, 0.82, 1.75], "parts": [], "low": -0.01},
  {"id": "rule_board", "kind": "props", "size": [1.21, 0.1, 0.57], "parts": [], "low": -0.31},
  {"id": "saltbox", "kind": "props", "size": [0.09, 0.09, 0.16], "parts": [], "low": 0.0},
@@ -170,6 +173,7 @@
  {"id": "star", "kind": "props", "size": [0.29, 0.08, 0.27], "parts": [], "low": -0.12},
  {"id": "startled_fish", "kind": "props", "size": [0.58, 0.27, 0.32], "parts": [], "low": -0.16},
  {"id": "steller_jay", "kind": "props", "size": [0.58, 0.26, 0.58], "parts": [], "low": -0.01},
+ {"id": "stone_well", "kind": "props", "size": [1.82, 1.36, 2.03], "low": -0.01, "parts": ["rope"]},
  {"id": "suitcase", "kind": "props", "size": [0.85, 0.38, 1.41], "parts": ["suitcase_00", "suitcase_01"], "low": 0.0},
  {"id": "surprised_brick", "kind": "props", "size": [0.63, 0.35, 0.35], "parts": [], "low": -0.17},
  {"id": "swamp_soup", "kind": "props", "size": [1.76, 1.57, 0.99], "parts": ["swamp_soup_00", "swamp_soup_01"], "low": -0.01},
@@ -190,5 +194,6 @@
  {"id": "wash_tub", "kind": "props", "size": [0.73, 0.73, 1.37], "parts": [], "low": -0.01},
  {"id": "water_molecule", "kind": "characters", "size": [0.53, 0.39, 0.41], "parts": [], "low": -0.19},
  {"id": "wok_stove", "kind": "props", "size": [0.99, 0.68, 1.13], "parts": [], "low": -0.01},
+ {"id": "wood_bucket", "kind": "props", "size": [0.45, 0.44, 0.51], "low": -0.01, "parts": ["handle", "water"]},
  {"id": "xray_panel", "kind": "props", "size": [0.79, 0.11, 0.67], "parts": [], "low": -0.33}
 ]
