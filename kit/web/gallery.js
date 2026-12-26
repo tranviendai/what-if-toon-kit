@@ -1,6 +1,6 @@
 // The model page: a stage in 3D (viewer in toon.js) and a picture of every model in models/index.json
 import { viewer, FACES } from './toon.js';
-const $ = s => document.querySelector(s), nice = id => (id[0].toUpperCase() + id.slice(1)).replaceAll('_', ' '), KIND = { characters: 'Character', props: 'Thing', environments: 'Place' }, POSES = 'idle walk wave think sit hug grab drink carry cheer point crouch'.split(' ');
+const $ = s => document.querySelector(s), nice = id => (id[0].toUpperCase() + id.slice(1)).replaceAll('_', ' '), KIND = { characters: 'Character', props: 'Thing', environments: 'Place' }, COLOURS = { Blue: '#2F6BFF', Red: '#E8413A', Orange: '#F28A1E', Green: '#1FA37A', Purple: '#8A5BE0', Black: '#2A2C36' }, POSES = 'idle walk wave think sit hug grab drink carry cheer point crouch'.split(' ');
 const get = async u => (await fetch(u)).json(), [models, views] = await Promise.all([get('models/index.json'), get('models/views.json')]), tiles = {}; let film = [], now, kind = '', v;
 try { film = JSON.parse(localStorage.getItem('film') || '[]').filter(id => models.some(m => m.id === id)); } catch { }
 const order = ['hoodie_kid', 'hero', 'robot']; models.sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9) || Object.keys(KIND).indexOf(a.kind) - Object.keys(KIND).indexOf(b.kind) || a.id.localeCompare(b.id));
@@ -27,6 +27,7 @@ async function show(id) {
   try {
     if (!v) throw Error('no 3D'); const acts = await v.show(id); if (now !== id) return; $('#wait').hidden = true; for (const x of ['#poses', '#faces']) $(x).hidden = !acts;
     if (acts) { const hi = id === 'hoodie_kid' ? 'wave' : 'idle'; chips('#poses', POSES, v.pose, hi); chips('#faces', FACES.filter(f => f !== 'blink'), v.face, hi === 'wave' ? 'happy' : 'neutral'); if (hi === 'wave') { v.pose('wave'); v.face('happy'); } }
+    const dye = ['hero', 'hoodie_kid'].includes(id); $('#colours').hidden = !dye; if (dye) $('#colours div').replaceChildren(...Object.entries(COLOURS).map(([n, c]) => { const b = document.createElement('button'); b.className = 'dot'; b.style.background = c; b.setAttribute('aria-label', `${n} jacket`); b.title = n; b.onclick = () => { v.colour('Jacket', c); v.colour('Hood', c); }; return b; }));
   } catch (e) { if (now === id) { console.error(e); $('#wait').textContent = v ? 'This model did not load. Check your connection and tap it again.' : 'Your browser has 3D switched off. The pictures below still work.'; } }
 }
 const step = d => { const l = shown().length ? shown() : models, i = l.findIndex(m => m.id === now); show(l[(i + d + l.length) % l.length].id); };

@@ -9,6 +9,7 @@
 .view .wait{position:absolute;inset:0;display:grid;place-items:center;font-weight:650;pointer-events:none}.tools{position:absolute;right:0;top:0;display:flex;gap:8px}.tools .btn{width:46px;padding:0;font-size:22px}
 .who{background:var(--card);border:var(--line);border-radius:20px;padding:20px}.who .row{display:flex;align-items:center;gap:10px}.who h2{font-size:29px;flex:1;overflow-wrap:anywhere}.who .info{color:var(--soft);font-size:16px;margin:6px 0 14px}
 .set{margin:12px 0 0}.set b{display:block;font-size:15px;margin-bottom:7px}.set div{display:flex;gap:7px;overflow-x:auto;padding:3px 3px 8px;margin:-3px;scrollbar-width:thin}
+.dot{flex:none;width:44px;height:44px;border:var(--line);border-radius:50%;cursor:pointer}.dot:hover{transform:scale(1.08)}
 .who .add{margin-top:16px;width:100%}
 .find{position:sticky;top:66px;z-index:10;background:var(--paper);padding:16px 0;border-bottom:2px solid #1D140D22}.find .wrap{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .find input{flex:1 1 210px;min-height:46px;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:0 16px}
@@ -25,16 +26,16 @@
 <section class="stage" id="stage" aria-label="3D viewer"><div class="wrap">
  <div><h1><span id="count">197</span> models. All free.</h1><p class="lead">Drag to turn one. Pick the ones you like, then make a film with them.</p>
   <div class="who"><div class="row"><h2 id="name">Hoodie kid</h2><button class="btn small" id="prev" aria-label="Previous model">←</button><button class="btn small" id="next" aria-label="Next model">→</button></div><p class="info" id="info"></p>
-   <div class="set" id="poses" hidden><b>Pose</b><div></div></div><div class="set" id="faces" hidden><b>Face</b><div></div></div>
+   <div class="set" id="poses" hidden><b>Pose</b><div></div></div><div class="set" id="faces" hidden><b>Face</b><div></div></div><div class="set" id="colours" hidden><b>Jacket</b><div></div></div>
    <button class="btn hot add" id="add">Add to my film</button></div></div>
  <div class="view"><canvas id="c" aria-label="The chosen model in 3D. Drag to turn it."></canvas><p class="wait" id="wait" role="status">Loading the model</p><div class="tools"><button class="btn small" id="in" aria-label="Zoom in">+</button><button class="btn small" id="out" aria-label="Zoom out">−</button></div></div>
 </div></section>
-<section class="wrap head" id="models"><h2>Pick your cast</h2><p>Tap a picture to see it in 3D. Every model works in Blender and in the browser, and you can use it in videos that earn money.</p></section>
+<section class="wrap head" id="models"><h2>Pick your cast</h2><p>Tap a picture to see it in 3D. Want it different? Your prompt can change any model: the color, the size, the clothes. All of them are free, also for videos that earn money.</p></section>
 <div class="find"><div class="wrap"><input id="q" type="search" placeholder="Search: cat, car, kitchen" aria-label="Search models"><button class="chip" data-k="" aria-pressed="true">All</button><button class="chip" data-k="characters" aria-pressed="false">Characters</button><button class="chip" data-k="props" aria-pressed="false">Things</button><button class="chip" data-k="environments" aria-pressed="false">Places</button></div></div>
 <div class="wrap"><div class="grid" id="grid"></div><p class="none" id="none" hidden>No model has that name. Try a shorter word, or ask the AI to make one.</p>
  <div class="cast" id="cast" hidden><p id="castText" role="status"></p><button class="btn small" id="clear">Clear</button><a class="btn hot small" href="guide.html#step-5">Make a film with them</a></div></div>
 <div class="wrap"><section class="thanks"><div><h2>Did this help you?</h2><p>The kit is a free gift from IM.DAI. Subscribe to the channel and like the video. It helps us make the next one.</p><a class="btn" href="https://www.youtube.com/@imdai.living">Subscribe on YouTube</a></div><img src="docs/guide/thanks.webp" alt="" loading="lazy"></section></div>
 </main>
-<footer><div class="wrap"><span>Free to use, MIT licence.</span><a href="https://github.com/tranviendai/what-if-toon-kit">GitHub</a><a href="https://www.youtube.com/@imdai.living">Made for you by IM.DAI on YouTube</a></div></footer>
+<footer><div class="wrap"><span>Free to use, MIT license.</span><a href="https://github.com/tranviendai/what-if-toon-kit">GitHub</a><a href="https://www.youtube.com/@imdai.living">Made for you by IM.DAI on YouTube</a></div></footer>
 <noscript><p class="wrap">This page needs JavaScript to show the models.</p></noscript>
 <script type="module" src="kit/web/gallery.js"></script></body></html>

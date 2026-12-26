@@ -277,7 +277,7 @@ function restPoint(h, now_) { const at_ = t => { for (const o of S.all) if (o ==
 export function viewer(canvas, models, views = {}) {
   EP.models = models; gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); gl.setClearColor(0, 0); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72), flat('#7A3A00', .22)), mid = new V3(), hands = new Map(); root3.add(floor);
-  let o, m, call = 0, az = 25, el = 14, zoom = 1, far = 5, last = 0, spin = true, act = 'idle', stepAt = 0, seen = true, ready = false, t = 1;
+  let o, m, call = 0, az = 25, el = 14, zoom = 1, far = 5, last = 0, spin = true, act = 'idle', stepAt = 0, seen = true, ready = false, t = 1, grow = 1, big = 1, low = 0;
   const r0 = () => o.userData.rig, drop = x => { x.removeFromParent(); for (const y of flatten(x)) if (y.isMesh) { y.geometry.dispose(); y.material.dispose(); } };
   function frame(ms) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!seen || !o) return; t += dt; const W = canvas.clientWidth, H = canvas.clientHeight, k = Math.min(2, devicePixelRatio || 1); if (!W || !H) return;
@@ -286,8 +286,8 @@ export function viewer(canvas, models, views = {}) {
     const r = o.userData.rig; if (r) {
       if (act === 'walk' && t > stepAt) { stepAt = t + .34; pose(o, stepAt, 'walk', .33, r.odd = !r.odd); } if (t > (r.wink ??= t + 2)) { r.extra = []; blink(o, t + .1); r.wink = t + 2.5 + Math.random() * 2; }
       if (r.moves.length > 6) r.moves.splice(0, r.moves.length - 4); if (r.face.length > 6) r.face.splice(0, r.face.length - 4); setRig(o, t);
-      if (!calm) o.scale.z = 1 + .008 * Math.sin(t * 2.6);
     }
+    big += (grow - big) * Math.min(1, dt * 9); o.scale.set(big, big, big * (r && !calm ? 1 + .008 * Math.sin(t * 2.6) : 1)); o.position.z = low * (1 - big);           // the feet stay on the floor
     const a = az * rad, e = el * rad, d = far * zoom * Math.max(1, 1.15 / (W / H)); cam.aspect = W / H; cam.fov = 30; cam.near = d / 200; cam.far = d * 30; cam.updateProjectionMatrix();
     cam.position.set(mid.x + d * Math.sin(a) * Math.cos(e), mid.y - d * Math.cos(a) * Math.cos(e), mid.z + d * Math.sin(e)); cam.lookAt(mid); cam.updateMatrixWorld(true); shared.uEye.value.copy(cam.position); shared.uSun.value.set(-.45, -.62, .64).applyAxisAngle(new V3(0, 0, 1), a);
     root3.updateMatrixWorld(true); gl.render(root3, cam); ready = true;
@@ -300,10 +300,10 @@ export function viewer(canvas, models, views = {}) {
   new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; }).observe(canvas); requestAnimationFrame(frame);
   return {
     async show(id) {
-      const mine = ++call, n = await use(id, { shadow: false }); if (mine !== call) { drop(n); return false; } if (o) drop(o); o = n; m = models.find(x => x.id === id); act = 'idle'; ready = false; if (o.userData.rig) { t = 3; setRig(o, t); } o.updateMatrixWorld(true);
+      const mine = ++call, n = await use(id, { shadow: false }); if (mine !== call) { drop(n); return false; } if (o) drop(o); o = n; m = models.find(x => x.id === id); act = 'idle'; ready = false; grow = big = 1; if (o.userData.rig) { t = 3; setRig(o, t); } o.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(o), s = b.getSize(new V3()), place_ = m.kind === 'environments'; b.getCenter(mid); far = Math.max(s.length() * (place_ ? 1.5 : 1.9), .2); az = o.userData.rig ? 0 : 25; el = place_ ? 24 : 14; zoom = 1; spin = true; const w = views[id]; if (w) { mid.set(...w[1]); const q = v3(w[0]).sub(mid); far = q.length() * 1.15; az = Math.atan2(q.x, -q.y) / rad; el = Math.asin(q.z / q.length()) / rad; }
-      floor.visible = !place_; floor.position.set(mid.x, mid.y, b.min.z - s.z * .004 - .002); floor.scale.set(Math.max(s.x, s.y) * .52, Math.max(s.x, s.y) * .52, 1); return !!o.userData.rig;
+      low = b.min.z; floor.visible = !place_; floor.position.set(mid.x, mid.y, b.min.z - s.z * .004 - .002); floor.scale.set(Math.max(s.x, s.y) * .52, Math.max(s.x, s.y) * .52, 1); return !!o.userData.rig;
     },
-    pose(name) { act = name; stepAt = 0; pose(o, t + .25, name, .25); }, face(name) { face(o, t + .12, name, .12); }, zoom: near, turn(d) { az += d; spin = false; }, spin() { spin = !spin; return spin; }, get ready() { return ready; }
+    pose(name) { act = name; stepAt = 0; pose(o, t + .25, name, .25); }, face(name) { face(o, t + .12, name, .12); }, colour(name, c) { colour(o, name, c); }, size(k) { grow = k; }, get model() { return o; }, zoom: near, turn(d) { az += d; spin = false; }, spin() { spin = !spin; return spin; }, get ready() { return ready; }
   };
 }
