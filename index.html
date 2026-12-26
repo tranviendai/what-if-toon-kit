@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What If Toon Kit: every model in 3D</title><meta name="description" content="Turn, pose and choose from every free cartoon model in the What If Toon Kit, then follow the simple guide to your first film.">
+<link rel="icon" href="docs/guide/icon.webp"><link rel="stylesheet" href="kit/web/site.css">
+<style>
+.stage{background:var(--sun);border-bottom:var(--line);position:relative;overflow:hidden}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:20px 50px;align-items:center;min-height:min(720px,calc(100vh - 66px));padding:34px 0}
+.stage h1{font-size:clamp(42px,5.4vw,78px)}.lead{margin:18px 0 26px;max-width:36ch;font-size:19px}
+.view{position:relative;align-self:stretch;min-height:480px}.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.view canvas:active{cursor:grabbing}
+.view .wait{position:absolute;inset:0;display:grid;place-items:center;font-weight:650;pointer-events:none}.tools{position:absolute;right:0;top:0;display:flex;gap:8px}.tools .btn{width:46px;padding:0;font-size:22px}
+.who{background:var(--card);border:var(--line);border-radius:20px;padding:20px}.who .row{display:flex;align-items:center;gap:10px}.who h2{font-size:29px;flex:1;overflow-wrap:anywhere}.who .info{color:var(--soft);font-size:16px;margin:6px 0 14px}
+.set{margin:12px 0 0}.set b{display:block;font-size:15px;margin-bottom:7px}.set div{display:flex;gap:7px;overflow-x:auto;padding:3px 3px 8px;margin:-3px;scrollbar-width:thin}
+.who .add{margin-top:16px;width:100%}
+.find{position:sticky;top:66px;z-index:10;background:var(--paper);padding:16px 0;border-bottom:2px solid #1D140D22}.find .wrap{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.find input{flex:1 1 210px;min-height:46px;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:0 16px}
+.head{padding:62px 0 18px}.head h2{font-size:clamp(34px,4vw,54px)}.head p{margin-top:12px;max-width:58ch;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;padding:24px 0 10px}
+.tile{padding:0;border:2px solid #1D140D26;border-radius:16px;background:#F7F0E2;overflow:hidden;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}.tile:hover{border-color:var(--ink);transform:translateY(-3px)}.tile[aria-current=true]{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire)}
+.tile img{width:100%;aspect-ratio:4/3;object-fit:cover}.tile span{display:flex;justify-content:space-between;gap:6px;padding:9px 12px 11px;font-size:15px;font-weight:650;line-height:1.25;background:var(--card)}.tile i{font-style:normal;color:var(--fire)}
+.none{padding:50px 0;font-size:20px}
+.cast{position:sticky;bottom:14px;z-index:15;margin-top:20px;background:var(--ink);color:var(--paper);border-radius:20px;padding:13px 13px 13px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.cast p{flex:1 1 240px;font-size:17px}.cast b{color:var(--sun)}.cast .btn{box-shadow:none}
+@media(max-width:900px){.stage .wrap{grid-template-columns:minmax(0,1fr);padding:22px 0 28px;gap:12px}.view{order:-1;min-height:min(380px,46vh)}.lead{margin:12px 0 16px}.find{top:60px;padding:10px 0}.find .wrap{flex-wrap:nowrap;overflow-x:auto}.find input{flex:0 0 190px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="name" href="index.html">What If Toon Kit</a><a href="index.html" aria-current="page">Models</a><a href="guide.html">Guide</a><a class="btn hot small" href="https://github.com/tranviendai/what-if-toon-kit/archive/refs/heads/main.zip">Download</a></div></header>
+<main>
+<section class="stage" id="stage" aria-label="3D viewer"><div class="wrap">
+ <div><h1><span id="count">197</span> models. All free.</h1><p class="lead">Drag to turn one. Pick the ones you like, then make a film with them.</p>
+  <div class="who"><div class="row"><h2 id="name">Hoodie kid</h2><button class="btn small" id="prev" aria-label="Previous model">←</button><button class="btn small" id="next" aria-label="Next model">→</button></div><p class="info" id="info"></p>
+   <div class="set" id="poses" hidden><b>Pose</b><div></div></div><div class="set" id="faces" hidden><b>Face</b><div></div></div>
+   <button class="btn hot add" id="add">Add to my film</button></div></div>
+ <div class="view"><canvas id="c" aria-label="The chosen model in 3D. Drag to turn it."></canvas><p class="wait" id="wait" role="status">Loading the model</p><div class="tools"><button class="btn small" id="in" aria-label="Zoom in">+</button><button class="btn small" id="out" aria-label="Zoom out">−</button></div></div>
+</div></section>
+<section class="wrap head" id="models"><h2>Pick your cast</h2><p>Tap a picture to see it in 3D. Every model works in Blender and in the browser, and you can use it in videos that earn money.</p></section>
+<div class="find"><div class="wrap"><input id="q" type="search" placeholder="Search: cat, car, kitchen" aria-label="Search models"><button class="chip" data-k="" aria-pressed="true">All</button><button class="chip" data-k="characters" aria-pressed="false">Characters</button><button class="chip" data-k="props" aria-pressed="false">Things</button><button class="chip" data-k="environments" aria-pressed="false">Places</button></div></div>
+<div class="wrap"><div class="grid" id="grid"></div><p class="none" id="none" hidden>No model has that name. Try a shorter word, or ask the AI to make one.</p>
+ <div class="cast" id="cast" hidden><p id="castText" role="status"></p><button class="btn small" id="clear">Clear</button><a class="btn hot small" href="guide.html#step-5">Make a film with them</a></div></div>
+<div class="wrap"><section class="thanks"><div><h2>Did this help you?</h2><p>The kit is a free gift from IM.DAI. Subscribe to the channel and like the video. It helps us make the next one.</p><a class="btn" href="https://www.youtube.com/@imdai.living">Subscribe on YouTube</a></div><img src="docs/guide/thanks.webp" alt="" loading="lazy"></section></div>
+</main>
+<footer><div class="wrap"><span>Free to use, MIT licence.</span><a href="https://github.com/tranviendai/what-if-toon-kit">GitHub</a><a href="https://www.youtube.com/@imdai.living">Made for you by IM.DAI on YouTube</a></div></footer>
+<noscript><p class="wrap">This page needs JavaScript to show the models.</p></noscript>
+<script type="module" src="kit/web/gallery.js"></script></body></html>

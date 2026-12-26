@@ -12,6 +12,13 @@ You get:
 - **Captions, camera moves, effects, sounds and music**, all timed to the spoken words.
 - **Skills and rules** for Claude Code. Other AI coding tools can read the same files.
 
+## See it first
+
+- **[Every model in 3D](https://jzeno.online/toonkit/)**: turn it, pose it, pick your cast.
+- **[Your first film in 7 steps](https://jzeno.online/toonkit/guide)**: the simple guide, one step at a time, for Mac and Windows.
+
+Both pages are in this folder too. `python3 kit/make.py models` opens them on your computer.
+
 ## Pick a way
 
 | | Blender way | Browser way |
@@ -89,6 +96,7 @@ videos/     one folder per video: script.json, scene.py or scene.js, voice/, out
 models/     the models, with small pictures
 examples/   models made with code: a donut, a well with a bucket, a new character from the hero
 kit/        the engine: make.py runs everything
+index.html, guide.html   the 3D model page and the step-by-step guide
 rules/      how a good video looks
 .claude/skills/   make-video, make-model, add-voice
 ```
@@ -101,7 +109,7 @@ rules/      how a good video looks
 
 ## Say thanks
 
-This kit is free, from the YouTube channel [IM.DAI](https://www.youtube.com/@imdai.living). If it helped, please [subscribe](https://www.youtube.com/@imdai.living?sub_confirmation=1) and like the video. Your AI invites you at the start and after your first film, and the link is printed after each render. Nothing is locked either way. [SUPPORT.md](SUPPORT.md) has the details, and you can edit it.
+This kit is free, from the YouTube channel [IM.DAI](https://www.youtube.com/@imdai.living). If it helped, please [subscribe](https://www.youtube.com/@imdai.living) and like the video. Your AI invites you at the start and after your first film, and the link is printed after each render. Nothing is locked either way. [SUPPORT.md](SUPPORT.md) has the details, and you can edit it.
 
 ## Licence
 

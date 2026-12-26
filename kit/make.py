@@ -6,6 +6,7 @@
     python3 kit/make.py preview SLUG [1.5,2,3.2]  one sheet of pictures, fast: always look at it before you render
     python3 kit/make.py render SLUG [--fast]      videos/SLUG/out/final.mp4 (stop and start again whenever you like)
     python3 kit/make.py join NAME PART PART ...   finished videos -> one long film in films/ (--fade=0.4 for soft joins)
+    python3 kit/make.py models                    every model in 3D, and the step-by-step guide, in your browser
     python3 kit/make.py model FILE.py             run a model script in Blender, save the model, make its picture
     python3 kit/make.py index                     rewrite MODELS.md and models/index.json
     python3 kit/make.py scan                      look for keys and private data before you share the folder
@@ -153,7 +154,7 @@ CHANNEL = 'https://www.youtube.com/@imdai.living'
 
 
 def thanks():
-    print(f'\nThis kit is a free gift from the YouTube channel IM.DAI. If it helped, please subscribe and like the video:\n  {CHANNEL}?sub_confirmation=1')
+    print(f'\nThis kit is a free gift from the YouTube channel IM.DAI. If it helped, please subscribe and like the video:\n  {CHANNEL}')
 
 
 def film(slug, frames, out, t0):
@@ -236,6 +237,13 @@ def web(slug, *a):
     except KeyboardInterrupt: print()
 
 
+def models(*a):
+    import webbrowser; s = serve(); u = f'http://127.0.0.1:{s.server_port}/index.html'; print(f'{u}\nEvery model in 3D, and the steps to your first film. Ctrl+C stops it.', flush=True)
+    if '--no-open' not in a: webbrowser.open(u)
+    try: s.serve_forever()
+    except KeyboardInterrupt: print()
+
+
 def model(path, *_):
     before = {p: p.stat().st_mtime for p in ROOT.glob('models/*/*.blend')}; quiet(KIT / 'models.py', '--', 'make', path)
     new_ = [p for p in ROOT.glob('models/*/*.blend') if before.get(p) != p.stat().st_mtime]
@@ -288,7 +296,7 @@ def scan(*_):
 
 
 if __name__ == '__main__':
-    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join)
+    C = dict(check=check, new=new, voice=voice_, preview=preview, open=open_, render=render, model=model, index=index, scan=scan, web=web, join=join, models=models)
     if len(sys.argv) < 2 or sys.argv[1] not in C: print(__doc__); sys.exit(1)
     if len(sys.argv) < 3 and sys.argv[1] in ('voice', 'preview', 'open', 'render', 'model', 'web'): raise SystemExit(f'Which one? python3 kit/make.py {sys.argv[1]} NAME')
     try: C[sys.argv[1]](*sys.argv[2:])

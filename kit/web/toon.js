@@ -116,13 +116,14 @@ function finishPicture(c, W, H) {
 }
 
 // ───────── models
-const read = (id, kind) => files[id] ??= fetch(`/models/${kind}/${id}.glb.gz`).then(x => { if (!x.ok) throw Error(`models/${kind}/${id}.glb.gz is missing`); return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), open = async (id, kind) => (await loader.parseAsync((await read(id, kind)).slice(0), '')).scene.children[0];
+const HOME = new URL('../../', import.meta.url).href;          // the kit's folder, also when it lies in a folder of a website
+const read = (id, kind) => files[id] ??= fetch(`${HOME}models/${kind}/${id}.glb.gz`).then(x => { if (!x.ok) throw Error(`models/${kind}/${id}.glb.gz is missing`); return x.arrayBuffer(); }).then(b => new DataView(b).getUint16(0) === 0x1f8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b), open = async (id, kind) => (await loader.parseAsync((await read(id, kind)).slice(0), '')).scene.children[0];
 const root3 = new THREE.Scene(), loader = new THREE.GLTFLoader(), files = {}; root3.rotation.set(0, 0, 0);
 const wrap = (name, at_ = [0, 0, 0], turn_ = 0, size = 1) => { const r = new THREE.Group(); r.name = name; r.rotation.order = 'ZYX'; r.position.set(...vec(at_)); r.rotation.z = turn_ * rad; r.scale.setScalar(size); return r; };
 /** Bring a model: const hero = await use('hero', {at: [0, 0, 0], turn: 30, size: 1}). Parts that move: part(cup, 'mug') */
 export async function use(id, { at: at_ = [0, 0, 0], turn: turn_ = 0, size = 1, shadow } = {}) {
   const m = EP.models.find(x => x.id === id), r = wrap(id, at_, turn_, size); let box = .3;
-  if (m?.js) { const made = await (await import(`/models/${m.kind}/${id}.js`)).default(); r.add(made); }                 // a model made only with code
+  if (m?.js) { const made = await (await import(`${HOME}models/${m.kind}/${id}.js`)).default(); r.add(made); }                 // a model made only with code
   else if (m) {
     const person = PEOPLE.includes(id), figure = await open(id, m.kind), top = person ? rigPerson(figure, await open('hero', 'characters'), id, toon) : figure, rig = top.userData.joints ? top.userData : null; top.rotation.set(0, 0, 0); r.add(top);
     for (const x of flatten(top)) { if (x.isMesh) { x.material = x.userData.material || toon(); delete x.userData.material; x.frustumCulled = false; } } if (person) layerFace(top);
@@ -270,3 +271,39 @@ export function render(t) {
   for (const h of S.hud) { if (t < h.t0 || t >= h.t1) continue; let { x, y } = h; if (h.target) { const p = h.target.getWorldPosition(new V3()).project(cam); x = p.x; y = p.y; } c.save(); c.translate((x + 1) / 2 * W, (1 - y) / 2 * H); h.draw(c, t, H, W); c.restore(); }
 }
 function restPoint(h, now_) { const at_ = t => { for (const o of S.all) if (o === h.o || h.o.parent === o) setKeys(o, t); setKeys(h.o, t); setRig(h.o, t); root3.updateMatrixWorld(true); for (const x of S.reach) if (x.o === h.o) setReach(x, t); }; at_(h.t1); const p = handPoint(h); at_(now_); return p; }
+
+// ───────── one model on a stage, for the model page (index.html)
+/** const v = viewer(canvas, models); await v.show('hero'); v.pose('wave'); v.face('happy'). Drag turns, wheel or pinch zooms */
+export function viewer(canvas, models, views = {}) {
+  EP.models = models; gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); gl.setClearColor(0, 0); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72), flat('#7A3A00', .22)), mid = new V3(), hands = new Map(); root3.add(floor);
+  let o, m, call = 0, az = 25, el = 14, zoom = 1, far = 5, last = 0, spin = true, act = 'idle', stepAt = 0, seen = true, ready = false, t = 1;
+  const r0 = () => o.userData.rig, drop = x => { x.removeFromParent(); for (const y of flatten(x)) if (y.isMesh) { y.geometry.dispose(); y.material.dispose(); } };
+  function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!seen || !o) return; t += dt; const W = canvas.clientWidth, H = canvas.clientHeight, k = Math.min(2, devicePixelRatio || 1); if (!W || !H) return;
+    if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { gl.setPixelRatio(k); gl.setSize(W, H, false); }
+    if (spin && !calm && !hands.size) az += dt * (m.kind === 'environments' ? Math.cos(t * .5) * 7 : r0() ? Math.cos(t * .8) * 24 : 22);
+    const r = o.userData.rig; if (r) {
+      if (act === 'walk' && t > stepAt) { stepAt = t + .34; pose(o, stepAt, 'walk', .33, r.odd = !r.odd); } if (t > (r.wink ??= t + 2)) { r.extra = []; blink(o, t + .1); r.wink = t + 2.5 + Math.random() * 2; }
+      if (r.moves.length > 6) r.moves.splice(0, r.moves.length - 4); if (r.face.length > 6) r.face.splice(0, r.face.length - 4); setRig(o, t);
+      if (!calm) o.scale.z = 1 + .008 * Math.sin(t * 2.6);
+    }
+    const a = az * rad, e = el * rad, d = far * zoom * Math.max(1, 1.15 / (W / H)); cam.aspect = W / H; cam.fov = 30; cam.near = d / 200; cam.far = d * 30; cam.updateProjectionMatrix();
+    cam.position.set(mid.x + d * Math.sin(a) * Math.cos(e), mid.y - d * Math.cos(a) * Math.cos(e), mid.z + d * Math.sin(e)); cam.lookAt(mid); cam.updateMatrixWorld(true); shared.uEye.value.copy(cam.position); shared.uSun.value.set(-.45, -.62, .64).applyAxisAngle(new V3(0, 0, 1), a);
+    root3.updateMatrixWorld(true); gl.render(root3, cam); ready = true;
+  }
+  let gap = 0; const two = () => { const [p, q] = [...hands.values()]; return Math.hypot(p.x - q.x, p.y - q.y); }, near = k => { zoom = clamp(zoom * k, .35, 2.2); };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); hands.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (hands.size === 2) gap = two(); });
+  canvas.addEventListener('pointermove', e => { const p = hands.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (hands.size === 2) { const g = two(); near(gap / g); gap = g; } else { az -= dx * .45; el = clamp(el + dy * .3, -8, 80); spin = false; } });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => hands.delete(e.pointerId));
+  canvas.addEventListener('wheel', e => { if (!e.ctrlKey && !e.altKey) return; e.preventDefault(); near(Math.exp(e.deltaY * .004)); }, { passive: false });      // a plain wheel scrolls the page
+  new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; }).observe(canvas); requestAnimationFrame(frame);
+  return {
+    async show(id) {
+      const mine = ++call, n = await use(id, { shadow: false }); if (mine !== call) { drop(n); return false; } if (o) drop(o); o = n; m = models.find(x => x.id === id); act = 'idle'; ready = false; if (o.userData.rig) { t = 3; setRig(o, t); } o.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(o), s = b.getSize(new V3()), place_ = m.kind === 'environments'; b.getCenter(mid); far = Math.max(s.length() * (place_ ? 1.5 : 1.9), .2); az = o.userData.rig ? 0 : 25; el = place_ ? 24 : 14; zoom = 1; spin = true; const w = views[id]; if (w) { mid.set(...w[1]); const q = v3(w[0]).sub(mid); far = q.length() * 1.15; az = Math.atan2(q.x, -q.y) / rad; el = Math.asin(q.z / q.length()) / rad; }
+      floor.visible = !place_; floor.position.set(mid.x, mid.y, b.min.z - s.z * .004 - .002); floor.scale.set(Math.max(s.x, s.y) * .52, Math.max(s.x, s.y) * .52, 1); return !!o.userData.rig;
+    },
+    pose(name) { act = name; stepAt = 0; pose(o, t + .25, name, .25); }, face(name) { face(o, t + .12, name, .12); }, zoom: near, turn(d) { az += d; spin = false; }, spin() { spin = !spin; return spin; }, get ready() { return ready; }
+  };
+}
